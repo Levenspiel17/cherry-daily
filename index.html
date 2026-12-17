@@ -856,6 +856,10 @@ document.getElementById('calBadge').textContent = (CAL.events || []).length;
 document.getElementById('allBadge').textContent = (ISSUE.items || []).length;
 if (location.hash === '#calendar') setView('calendar');
 else if (location.hash === '#all') setView('all');
+window.addEventListener('hashchange', () => {
+  const h = location.hash.replace('#', '');
+  if (h === 'calendar' || h === 'all' || h === 'feed') setView(h);
+});
 </script>
 </body>
 </html>

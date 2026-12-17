@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0407">
+<meta name="color-scheme" content="dark light">
+<title>Cherry — 화학안전 매거진</title>
+<meta name="description" content="Cherry — 화학안전·화학물질 규제동향 데일리 매거진. 오늘의 이슈를 사진 카드로, 2026.12~2027.6 규제 캘린더까지.">
+<style>
+:root{
+  --ink:#FFF6F2; --ink-soft:#EBCFD5; --muted:#B08D96; --faint:#7E6069;
+  --bg:#0B0407; --bg-2:#17070D; --panel:rgba(255,255,255,.055);
+  --line:rgba(255,210,220,.16); --line-2:rgba(255,210,220,.28);
+  --accent:#FF2D55; --accent-2:#FF5E8A; --gold:#FFD166; --on-accent:#2A0009;
+  --cat-pct:100%;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --cond:'Barlow Condensed','Pretendard',sans-serif;
+}
+@media (prefers-color-scheme:light){
+  :root{
+    --ink:#20080E; --ink-soft:#543039; --muted:#7A5560; --faint:#9B7A83;
+    --bg:#FFF8F4; --bg-2:#F7E9E6; --panel:rgba(40,5,15,.045);
+    --line:rgba(60,10,25,.15); --line-2:rgba(60,10,25,.28);
+    --accent:#D81B43; --accent-2:#FF4D6D; --gold:#A66A00; --on-accent:#FFF4F5;
+    --cat-pct:52%;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  font-size:15px;line-height:1.6;letter-spacing:-.012em;
+  overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased;
+}
+.app{height:100svh;display:flex;flex-direction:column;max-width:620px;margin:0 auto;position:relative;background:var(--bg);overflow:hidden}
+@media (min-width:760px){.app{box-shadow:0 0 0 1px var(--line),0 40px 120px rgba(0,0,0,.45)}}
+
+/* ── 헤더 ─────────────────────────────────────────────── */
+header{flex:0 0 auto;background:linear-gradient(180deg,var(--bg) 72%,color-mix(in srgb,var(--bg) 88%,transparent));position:relative;z-index:8}
+.hd-top{display:flex;align-items:center;gap:9px;padding:calc(var(--safe-t) + 12px) 18px 0}
+.brand{display:flex;align-items:baseline;gap:6px;min-width:0}
+.brand .mark{font-size:17px;line-height:1}
+.brand b{font-size:15px;font-weight:900;letter-spacing:.16em}
+.brand i{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.2em;color:var(--accent)}
+.hd-date{margin-left:auto;font-size:10.5px;color:var(--muted);letter-spacing:.06em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mainnav{display:flex;gap:4px;padding:10px 18px 0;position:relative}
+.nav-tab{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:800;
+  padding:7px 12px 8px;border-radius:10px 10px 0 0;cursor:pointer;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:5px}
+.nav-tab em{font-style:normal;font-size:10px;font-weight:800;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.nav-tab[aria-selected="true"]{color:var(--ink);background:var(--panel);box-shadow:inset 0 -2px 0 var(--accent)}
+.nav-tab[aria-selected="true"] em{background:var(--accent);color:var(--on-accent)}
+.hd-rule{height:1px;background:var(--line);margin:0}
+.feedbar{position:relative;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:9px 18px 10px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--muted);
+  border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tab i{font-style:normal;opacity:.65;margin-left:4px;font-size:11px;font-variant-numeric:tabular-nums}
+.progress{position:absolute;left:0;right:0;bottom:-1px;height:2px}
+.progress b{display:block;height:100%;width:0;background:var(--accent);transition:width .16s linear}
+
+/* ── 피드(스냅) ───────────────────────────────────────── */
+.feed{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y proximity;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative}
+.feed::-webkit-scrollbar{display:none}
+.story{min-height:100%;scroll-snap-align:start;
+  display:flex;flex-direction:column;padding:0 18px calc(18px + var(--safe-b));position:relative;overflow:hidden;background:var(--bg)}
+.story>*{position:relative;z-index:1}
+.story::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;z-index:2;
+  background:linear-gradient(180deg,transparent,var(--cat) 18%,var(--cat) 82%,transparent);opacity:.9}
+
+/* 사진 밴드 (모든 스토리 공통) */
+.photoband{position:relative;flex:0 0 auto;margin:0 -18px;height:min(33vh,330px);overflow:hidden;background:var(--bg-2)}
+.photoband img{width:100%;height:100%;object-fit:cover;display:block}
+.photoband::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(8,2,5,.55) 0%,rgba(8,2,5,.05) 30%,rgba(11,4,7,.35) 62%,var(--bg) 100%)}
+.photoband .fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
+  padding:0 18px 44px;overflow:hidden;
+  background:
+    repeating-linear-gradient(115deg,color-mix(in srgb,var(--cat) 16%,transparent) 0 1px,transparent 1px 22px),
+    radial-gradient(80% 70% at 100% 0%,color-mix(in srgb,var(--cat) 42%,transparent),transparent 62%),
+    linear-gradient(140deg,color-mix(in srgb,var(--cat) 34%,#16060b),color-mix(in srgb,var(--cat) 8%,#08030a))}
+.photoband .fallback .fnote{font-family:var(--cond);font-size:10px;letter-spacing:.22em;color:color-mix(in srgb,var(--cat) 55%,var(--ink-soft));font-weight:700}
+.photoband .fallback span{font-family:var(--cond);font-weight:700;font-size:clamp(30px,10.5vw,52px);line-height:1;letter-spacing:.04em;
+  color:color-mix(in srgb,var(--cat) 60%,transparent);margin-top:6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 표지 */
+.hero{padding-top:0}
+.hero .photoband{height:min(31vh,330px)}
+.hero .photoband::after{background:linear-gradient(180deg,rgba(8,2,5,.6) 0%,rgba(8,2,5,.08) 28%,rgba(11,4,7,.55) 66%,var(--bg) 100%)}
+.hero .hero-body{margin-top:-62px;padding-bottom:2px}
+.hero .date{font-family:var(--cond);font-size:12.5px;letter-spacing:.18em;color:var(--accent);font-weight:700;display:flex;align-items:center;gap:8px}
+.hero .date .chip{font-family:inherit}
+.hero h1{font-size:clamp(27px,7.9vw,38px);line-height:1.17;letter-spacing:-.045em;font-weight:900;margin:8px 0 0;text-wrap:balance;
+  text-shadow:0 3px 18px rgba(0,0,0,.35)}
+.hero .dek{margin:9px 0 0;color:var(--ink-soft);font-size:13.5px;line-height:1.62;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hero .brief{margin-top:12px;border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:2px 12px;backdrop-filter:blur(8px)}
+.hero .brief .row{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
+.hero .brief .row:last-child{border-bottom:0}
+.hero .brief em{font-style:normal;font-family:var(--cond);font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--accent);font-variant-numeric:tabular-nums}
+.hero .brief .c{font-size:10.5px;color:var(--muted);letter-spacing:.02em;flex:0 0 auto;font-weight:700}
+.hero .brief p{margin:0;font-size:12.5px;font-weight:650;color:var(--ink-soft);line-height:1.42;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .stats{display:flex;margin:11px 0 0;border:1px solid var(--line);background:var(--panel);border-radius:16px;overflow:hidden}
+.hero .stats div{flex:1;padding:9px 4px;text-align:center;position:relative}
+.hero .stats div+div::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:1px;background:var(--line)}
+.hero .stats b{display:block;font-size:21px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.hero .stats div:first-child b{color:var(--accent)}
+.hero .stats span{font-size:10px;color:var(--muted);letter-spacing:.04em}
+.hero .cta{margin-top:10px;display:flex;gap:8px}
+.btn{flex:1;appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  border-radius:13px;padding:12px 10px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.hint{margin:8px 0 0;text-align:center;color:var(--faint);font-size:10px;letter-spacing:.06em}
+
+/* 스토리 카드 */
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid color-mix(in srgb,var(--cat) 55%,transparent);
+  background:color-mix(in srgb,var(--cat) 18%,transparent);color:color-mix(in srgb,var(--cat) 30%,var(--ink));
+  border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:800;letter-spacing:0;white-space:nowrap;backdrop-filter:blur(6px)}
+.chip.plain{border-color:var(--line);background:transparent;color:var(--muted);font-weight:700;letter-spacing:.06em}
+.meta-row{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);letter-spacing:.03em}
+.meta-row .idx{margin-left:auto;font-family:var(--cond);font-variant-numeric:tabular-nums;color:var(--ink-soft);letter-spacing:.14em;font-size:12px}
+.story .body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start;padding:14px 0 10px;min-height:0;overflow:hidden}
+.story h2{font-size:clamp(23px,6.8vw,31px);line-height:1.28;letter-spacing:-.035em;font-weight:900;margin:8px 0 0;
+  padding-left:13px;border-left:3px solid var(--cat);
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.story .sum{margin:12px 0 0;color:var(--ink-soft);font-size:15px;line-height:1.78;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tags span{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.related{margin-top:14px;border-top:1px solid var(--line);padding-top:11px}
+.related h3{margin:0;font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.01em}
+.related ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.related li{font-size:12.5px;color:var(--ink-soft);padding-left:11px;position:relative;line-height:1.45}
+.related li::before{content:"";position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:2px;background:var(--accent)}
+.related li em{font-style:normal;color:var(--faint);font-size:10.5px;margin-right:5px;font-variant-numeric:tabular-nums}
+.foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);flex:0 0 auto}
+.foot .src{font-size:11.5px;color:var(--muted);min-width:0}
+.foot .src b{display:block;color:var(--ink-soft);font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot a{margin-left:auto;flex:0 0 auto;text-decoration:none;color:var(--on-accent);background:var(--accent);
+  border-radius:11px;padding:10px 15px;font-size:13px;font-weight:800;letter-spacing:-.01em}
+.photoband .overlay{position:absolute;left:18px;right:18px;bottom:12px;display:flex;align-items:center;gap:8px;z-index:2}
+.photoband .overlay .idx{margin-left:auto;font-family:var(--cond);font-size:12px;letter-spacing:.14em;color:#FFF1F4;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.photoband .mark{position:absolute;right:10px;top:6px;font-family:var(--cond);font-size:clamp(70px,20vw,104px);font-weight:700;line-height:.9;
+  letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1.3px rgba(255,255,255,.34);z-index:1;pointer-events:none}
+
+/* 마지막 장 */
+.close .body{justify-content:flex-start;padding:16px 0 0}
+.close h2{font-size:clamp(22px,6.1vw,29px);padding-left:0;border:0;margin:0}
+.close .sub{color:var(--muted);font-size:12.5px;margin:5px 0 14px}
+.cp{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;margin-bottom:8px;position:relative;overflow:hidden}
+.cp::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--c,var(--accent))}
+.cp .n{font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--accent);margin-bottom:2px}
+.cp b{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em}
+.cp p{margin:3px 0 0;font-size:12.5px;color:var(--ink-soft);line-height:1.55}
+.thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.thumbs button{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg-2);cursor:pointer;aspect-ratio:4/5}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.sign{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--faint);line-height:1.8}
+.sign b{color:var(--ink-soft);font-weight:800;font-size:12.5px}
+.sign a{color:var(--accent);text-decoration:none}
+
+/* ── 캘린더 뷰 ────────────────────────────────────────── */
+.calview{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:none;position:relative;
+  background:
+    radial-gradient(70% 34% at 100% -2%, color-mix(in srgb,var(--accent) 20%,transparent), transparent 66%),
+    radial-gradient(50% 26% at 0% 6%, color-mix(in srgb,var(--gold) 10%,transparent), transparent 70%),
+    var(--bg)}
+.calview.open{display:block}
+.c-wrap{padding:18px 18px calc(40px + var(--safe-b))}
+.c-eyebrow{font-family:var(--cond);font-size:11px;letter-spacing:.2em;color:var(--accent);font-weight:700}
+.c-title{font-size:clamp(27px,8vw,38px);line-height:1.08;letter-spacing:-.045em;font-weight:900;margin:8px 0 8px}
+.c-title em{color:var(--accent);font-style:normal}
+.c-sub{font-size:12.5px;line-height:1.62;color:var(--muted);margin:0 0 16px}
+.c-sub b{color:var(--ink);font-weight:800}
+.c-filters{display:flex;flex-direction:column;gap:8px;padding:12px 0 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:16px}
+.c-frow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.c-flabel{font-family:var(--cond);font-size:10px;letter-spacing:.16em;color:var(--faint);width:100%;margin-bottom:-1px}
+.c-chip{appearance:none;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  font:inherit;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:999px;white-space:nowrap;transition:all .14s}
+.c-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.c-chip .cnt{font-family:var(--cond);font-size:10px;opacity:.65;margin-left:4px;font-variant-numeric:tabular-nums}
+.c-viewtoggle{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;background:var(--panel)}
+.c-viewtoggle button{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:800;padding:5px 11px;border-radius:999px;cursor:pointer}
+.c-viewtoggle button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.c-mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.c-mtitle{font-size:20px;font-weight:900;letter-spacing:-.03em;margin:0}
+.c-mtitle span{font-family:var(--cond);font-size:11px;color:var(--muted);letter-spacing:.08em;margin-left:7px;font-weight:600}
+.c-mnav{display:flex;gap:6px}
+.c-mnav button{appearance:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:14px;font-weight:700}
+.c-mnav button:disabled{opacity:.28;cursor:default}
+.c-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:4px}
+.c-dow span{text-align:center;font-size:10px;letter-spacing:.06em;color:var(--faint);padding:3px 0;font-weight:700}
+.c-dow span:first-child{color:var(--accent)}
+.c-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.c-cell{appearance:none;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,transparent);border-radius:10px;
+  min-height:54px;padding:5px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--ink);font:inherit}
+.c-cell.is-empty{background:transparent;border-color:transparent;cursor:default;pointer-events:none}
+.c-cell.has{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 8%,transparent),color-mix(in srgb,var(--ink) 2%,transparent))}
+.c-cell.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.c-cell.today .c-dnum{color:var(--accent);font-weight:900}
+.c-dnum{font-family:var(--cond);font-size:13px;font-weight:600;line-height:1;margin-top:2px;font-variant-numeric:tabular-nums}
+.c-dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;margin-top:auto}
+.c-dot{width:5px;height:5px;border-radius:50%;display:block}
+.c-mini{font-family:var(--cond);font-size:9px;color:var(--muted);line-height:1}
+.c-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:10.5px;color:var(--faint)}
+.c-legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px}
+.c-day{margin-top:16px;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px 14px 8px}
+.c-dayk{font-family:var(--cond);font-size:10px;letter-spacing:.18em;color:var(--accent);font-weight:700}
+.c-daytitle{font-size:20px;font-weight:900;letter-spacing:-.03em;margin:3px 0 1px}
+.c-daymeta{font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.c-ev{padding:10px 0;border-top:1px solid var(--line)}
+.c-ev-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.c-ev-cat{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;border:1px solid color-mix(in srgb,var(--ec) 55%,transparent);background:color-mix(in srgb,var(--ec) 16%,transparent);color:color-mix(in srgb,var(--ec) 35%,var(--ink))}
+.c-ev-date{font-family:var(--cond);font-size:11px;color:var(--muted);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.c-ev-t{font-size:14.5px;font-weight:800;letter-spacing:-.02em;line-height:1.36;margin:6px 0 3px;cursor:pointer}
+.c-ev-org{font-size:11px;color:var(--muted);margin:0}
+.c-ev-note{font-size:12.5px;color:var(--ink-soft);line-height:1.6;margin:6px 0 0}
+.c-ev-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.c-ev-acts button,.c-ev-acts a{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink-soft);font:inherit;font-size:11px;font-weight:700;
+  border-radius:9px;padding:5px 9px;text-decoration:none;cursor:pointer}
+.c-ev-acts a{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.c-empty{font-size:12.5px;color:var(--muted);padding:12px 2px 14px;line-height:1.6}
+.c-tl-month{margin-bottom:18px}
+.c-tl-h{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:4px}
+.c-tl-h h3{margin:0;font-size:17px;font-weight:900;letter-spacing:-.03em}
+.c-tl-h span{font-family:var(--cond);font-size:11px;color:var(--muted);letter-spacing:.08em}
+.c-tl-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);cursor:pointer}
+.c-tl-date{flex:0 0 46px;text-align:center;font-family:var(--cond);color:var(--ink-soft);font-size:11px;line-height:1.08;font-variant-numeric:tabular-nums}
+.c-tl-date b{display:block;font-size:24px;font-weight:700;color:var(--ink)}
+.c-tl-body{min-width:0}
+.c-tl-t{margin:0;font-size:14px;font-weight:800;letter-spacing:-.02em;line-height:1.38}
+.c-tl-meta{display:flex;gap:7px;align-items:center;margin-top:5px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.c-note{margin-top:20px;font-size:11px;line-height:1.7;color:var(--faint)}
+.c-note strong{color:var(--muted)}
+.c-long{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.c-long h3{margin:0 0 4px;font-size:15px;font-weight:900;letter-spacing:-.02em}
+.c-long .sub{font-size:11.5px;color:var(--muted);margin:0 0 8px}
+.c-long-row{padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.c-long-row b{display:block;font-size:13px;font-weight:800;line-height:1.4}
+.c-long-row em{font-style:normal;font-family:var(--cond);font-size:11.5px;color:var(--accent);letter-spacing:.08em;margin-right:6px;font-variant-numeric:tabular-nums}
+.c-long-row p{margin:3px 0 0;font-size:11.5px;color:var(--muted);line-height:1.55}
+
+/* 이벤트 모달 */
+.evm{position:fixed;inset:0;z-index:60;background:rgba(4,1,3,.72);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;padding:0}
+.evm.open{display:flex}
+.evm-card{width:100%;max-width:620px;max-height:82svh;overflow-y:auto;background:var(--bg-2);border:1px solid var(--line);border-radius:22px 22px 0 0;
+  padding:20px 18px calc(22px + var(--safe-b));box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+.evm-k{font-family:var(--cond);font-size:11px;letter-spacing:.16em;color:var(--accent);font-weight:700}
+.evm-t{font-size:20px;font-weight:900;letter-spacing:-.03em;line-height:1.3;margin:6px 0 12px}
+.evm-row{display:flex;gap:10px;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line)}
+.evm-row b{flex:0 0 54px;color:var(--muted);font-weight:700}
+.evm-note{font-size:13px;line-height:1.66;color:var(--ink-soft);margin:10px 0 14px}
+.evm-acts{display:flex;gap:8px;flex-wrap:wrap}
+.evm-acts button,.evm-acts a{appearance:none;flex:1;min-width:120px;text-align:center;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;font-weight:800;
+  border-radius:11px;padding:11px 12px;text-decoration:none;cursor:pointer}
+.evm-acts .primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+/* 카드뉴스 뷰어 */
+.viewer{position:fixed;inset:0;background:rgba(6,1,4,.96);display:none;z-index:50;
+  padding:calc(var(--safe-t) + 52px) 0 calc(var(--safe-b) + 56px)}
+.viewer[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.viewer img{max-width:calc(100% - 24px);max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.viewer .cap{position:absolute;top:calc(var(--safe-t) + 18px);left:0;right:0;text-align:center;color:#FFB3C1;font-size:11.5px;letter-spacing:.16em;font-family:var(--cond)}
+.viewer .nav{position:absolute;bottom:calc(var(--safe-b) + 12px);left:0;right:0;display:flex;justify-content:center;gap:10px}
+.viewer .nav button{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:#FFF1F4;
+  border-radius:10px;padding:10px 18px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.viewer .close{position:absolute;top:calc(var(--safe-t) + 10px);right:14px;background:none;border:0;color:#FFB3C1;font-size:21px;cursor:pointer}
+@media (max-height:800px){.hero .hint{display:none}.hero .dek{-webkit-line-clamp:2}}
+@media (prefers-reduced-motion:reduce){.feed{scroll-behavior:auto}.progress b{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hd-top">
+      <span class="brand"><span class="mark">🍒</span><b>CHERRY</b><i>MAGAZINE</i></span>
+      <span class="hd-date" id="hdDate"></span>
+    </div>
+    <nav class="mainnav" role="tablist" aria-label="보기">
+      <button class="nav-tab" role="tab" data-view="feed" aria-selected="true" aria-controls="feed">피드</button>
+      <button class="nav-tab" role="tab" data-view="calendar" aria-selected="false" aria-controls="view-calendar">캘린더<em id="calBadge">0</em></button>
+    </nav>
+    <div class="hd-rule"></div>
+    <div class="feedbar" id="feedbar">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="progress"><b id="prog"></b></div>
+    </div>
+  </header>
+
+  <main class="feed" id="feed"></main>
+
+  <section class="calview" id="view-calendar" aria-label="화학안전 규제 캘린더" hidden>
+    <div class="c-wrap">
+      <div class="c-eyebrow">Regulatory Calendar · 2026.12 – 2027.06</div>
+      <h1 class="c-title">화학안전·규제 <em>캘린더</em></h1>
+      <p class="c-sub">화평법·화관법·살생물제·산안법의 실제 시행일·기한·행사를 <b id="cTotal">0</b>건 모았습니다. 날짜를 누르면 그날 할 일이 나오고, 각 일정은 출처로 이어집니다. 기준일 <b id="cBase"></b>.</p>
+      <div class="c-filters">
+        <div class="c-frow" data-group="cat">
+          <span class="c-flabel">Category</span>
+          <div id="cCats" style="display:flex;gap:6px;flex-wrap:wrap;min-width:0"></div>
+          <div class="c-viewtoggle" role="group" aria-label="보기 방식">
+            <button data-cview="list" aria-pressed="true">타임라인</button>
+            <button data-cview="month" aria-pressed="false">월간</button>
+          </div>
+        </div>
+      </div>
+      <div class="c-body" id="cBody">
+        <div class="c-month">
+          <div class="c-mhead">
+            <h2 class="c-mtitle" id="cMonthLabel">—</h2>
+            <div class="c-mnav">
+              <button id="cPrev" aria-label="이전 달">‹</button>
+              <button id="cNext" aria-label="다음 달">›</button>
+            </div>
+          </div>
+          <div class="c-dow" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div class="c-grid" id="cGrid" role="grid" aria-label="월간 달력"></div>
+          <div class="c-legend" id="cLegend"></div>
+        </div>
+        <div class="c-day" id="cDay">
+          <div class="c-dayk">Selected day</div>
+          <h3 class="c-daytitle" id="cDayTitle">—</h3>
+          <div class="c-daymeta" id="cDayMeta"></div>
+          <div id="cDayList"></div>
+        </div>
+      </div>
+      <div id="cTimeline" hidden></div>
+      <div class="c-long" id="cLong"></div>
+      <div class="c-note" id="cNote"></div>
+    </div>
+  </section>
+</div>
+
+<div class="evm" id="evm" role="dialog" aria-modal="true" aria-labelledby="evmT">
+  <div class="evm-card" id="evmCard"></div>
+</div>
+
+<div class="viewer" id="viewer" role="dialog" aria-label="인스타그램 카드뉴스">
+  <div class="cap" id="viewerCap"></div>
+  <button class="close" id="viewerClose" aria-label="닫기">✕</button>
+  <img id="viewerImg" alt="Cherry 카드뉴스">
+  <div class="nav">
+    <button id="prev" aria-label="이전 카드">← 이전</button>
+    <button id="share" aria-label="카드 저장·공유">저장 · 공유</button>
+    <button id="next" aria-label="다음 카드">다음 →</button>
+  </div>
+</div>
+
+<script id="issue" type="application/json">{"iso": "2026-12-17", "date": "2026.12.17", "weekday": "THU", "total": 27, "cluster_count": 15, "counts": {"화평법": 1, "화관법": 7, "산안법": 8, "뉴스/기사": 4, "살생물제": 7}, "headline": "생명연·화학물질안전원, 연구실 화학사고 막는다", "headline_summary": "한국생명공학연구원과 화학물질안전원은 15일 국가 과학기술분야 연구실의 사고 예방과 안전관리 강화를 골자로 한 업무협약을 맺었다. 이번 협약은 연구실 내 화학물질과 고압가스 취급 과정에서 발생할 수 있는…", "headline_category": "화관법", "headline_dupes": 8, "headline_image": "images/2026-12-17/c4f7d69ca53d.jpg", "stories": [{"category": "화관법", "title": "생명연·화학물질안전원, 연구실 화학사고 막는다", "raw_title": "생명연·화학물질안전원, 연구실 화학사고 막는다…안전관리 체계 구축...", "url": "https://cc.newdaily.co.kr/site/data/html/2026/12/16/2026121650064.html", "source": "네이버뉴스", "date": "2026.12.16", "summary": "한국생명공학연구원과 화학물질안전원은 15일 국가 과학기술분야 연구실의 사고 예방과 안전관리 강화를 골자로 한 업무협약을 맺었다. 이번 협약은 연구실 내 화학물질과 고압가스 취급 과정에서 발생할 수 있는…", "tags": ["화관법", "영업허가", "화학사고"], "dupes": 7, "importance": 3, "extra": [{"title": "화학물질안전원·생명연, 반도체 연구실 화학안전 강화 업무협약", "date": "2026.12.15", "source": "네이버뉴스", "url": "https://www.todayenergy.kr/news/articleView.html?idxno=306971"}, {"title": "반도체 연구실 화학사고 예방 강화", "date": "2026.12.15", "source": "네이버뉴스", "url": "https://idsn.co.kr/news/view/1065571378595290"}], "image": "images/2026-12-17/c4f7d69ca53d.jpg", "image_url": "https://image.newdaily.co.kr/site/data/img/2026/12/16/2026121650064_0.jpg?u=20261216093500", "score": 45}, {"category": "산안법", "title": "경북교육청, 학교 공사현장 중대재해 예방 점검", "raw_title": "경북교육청, 학교 공사현장 중대재해 예방 점검", "url": "http://www.sisafocus.co.kr/news/articleView.html?idxno=368858", "source": "네이버뉴스", "date": "2026.12.11", "summary": "안전점검과 안전보건관리 컨설팅을 실시하고 있다. 경북교육청이 학교 공사현장의 산업재… 기계·공구 안전덮개 설치와 보호구 착용 점검, 물질안전보건자료(MSDS) 게시 및 관련 교육도 진행했다. 임종식…", "tags": ["산안법", "MSDS", "안전보건"], "dupes": 1, "importance": 3, "extra": [{"title": "경북교육청 중대재해예방안전단 학교 공사 현장 점검 실시", "date": "2026.12.11", "source": "네이버뉴스", "url": "https://www.kbmaeil.com/article/20261211500186"}], "image": "images/2026-12-17/855768058f01.jpg", "image_url": "https://umq1gm7a8386.edge.naverncp.com/data2/content/image/2026/12/11/.cache/512/20261211500185.jpg", "score": 34}, {"category": "살생물제", "title": "동아참메드, 의료용 살균소독티슈 'ED WIPES HP' 살생물제품 승인 획득", "raw_title": "동아참메드, 의료용 살균소독티슈 'ED WIPES HP' 살생물제품 승인 획득", "url": "http://www.bizwnews.com/news/articleView.html?idxno=155459", "source": "네이버뉴스", "date": "2026.12.16", "summary": "동아에스티 계열사 동아참메드(대표 정재훈)는 자사 살균소독티슈 '이디와입스에이치피(ED WIPES HP)'가 화학물질안전원으로부터 살생물제품 승인을 받았다고 16일 밝혔다. 회사에 따르면 살생물제품…", "tags": ["살생물제", "살생물물질", "승인"], "dupes": 4, "importance": 2, "extra": [{"title": "동아참메드, 환경 표면 소독티슈 ‘이디와입스에이치피’ 살생물제품", "date": "2026.12.16", "source": "네이버뉴스", "url": "https://www.lawissue.co.kr/view.php?ud=202612161822162795204ead0791_12"}, {"title": "동아참메드, 의료시설 표면 소독 효능 인정", "date": "2026.12.16", "source": "네이버뉴스", "url": "https://www.thepowernews.co.kr/view.php?ud=202612161708015015de3f0aa1be_7"}, {"title": "다제내성균 등 병원 감염관리 수요 확대", "date": "2026.12.16", "source": "네이버뉴스", "url": "https://biz.newdaily.co.kr/site/data/html/2026/12/16/2026121650291.html"}, {"title": "동아참메드, 살생물제품 승인", "date": "2026.12.16", "source": "구글뉴스 - 살생물제", "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9kT1ZmM0hHc2EwcV94czBEeURwTHJEeXVnOFk3NDVWY0F0a3ZHRDVvSTY5MWg1RDBfN0prVjJ2aGUyY0E2SUtJX3h2WWFJd05FdUFjdG5yZms0U2pUMVpYUEUyWW11cTBtYWViN0pZSUc4RURR?oc=5"}], "image": "images/2026-12-17/da2e79ba95d8.jpg", "image_url": "https://cliimage.commutil.kr/phpwas/restmb_allidxmake.php?pp=002&idx=999&simg=20261216182246054750204ead079118023320059.jpg&nmt=12", "score": 33}, {"category": "산안법", "title": "익산상공회의소, 2026년 공동안전관리자 지원사업 우수사례 최우수상", "raw_title": "익산상공회의소, 2026년 공동안전관리자 지원사업 우수사례 최우수상 수...", "url": "https://sjbnews.com/news/news.php?number=895081", "source": "네이버뉴스", "date": "2026.12.10", "summary": "이번 공모는 고용노동부와 한국산업안전보건공단이 공동안전관리자 지원사업의 우수사례를 발굴·확산하기… 가스설비 안전조치, 화학물질 MSDS 관리 등 실질적인 현장 개선을 추진했다. 또한 유관기관 재정지원 및…", "tags": ["산안법", "MSDS", "안전보건"], "dupes": 1, "importance": 3, "extra": [{"title": "2026년 중대재해를 돌아보며", "date": "2026.12.10", "source": "네이버뉴스", "url": "https://www.labortoday.co.kr/news/articleView.html?idxno=238207"}], "image": "images/2026-12-17/506dac8ffae1.jpg", "image_url": "http://sjbnews.com/data/data_file/thum_895081_202612_0.jpeg", "score": 32}, {"category": "화관법", "title": "내년 유해화학물질 취급 사업장 안전관리 강화", "raw_title": "내년 유해화학물질 취급 사업장 안전관리 강화", "url": "https://www.ksilbo.co.kr/news/articleView.html?idxno=1075468", "source": "네이버뉴스", "date": "2026.12.16", "summary": "한편 내년부터 유해화학물질 관련 민원 접수는 종류별로 온라인 시스템인 '화관법 민원24'로 단계적으로 전환된다. 운반업 변경허가·신고와 시약판매업 신규·변경신고는 이미 온라인 접수를 권장하고 있으며, 필요할 경우…", "tags": ["화관법", "영업허가", "화학사고"], "dupes": 1, "importance": 2, "extra": [], "image": null, "image_url": null, "score": 25}, {"category": "산안법", "title": "“중대재해 예방, 실수가 사고로 번지지 않는 업무 환경 만들어야”", "raw_title": "“중대재해 예방, 실수가 사고로 번지지 않는 업무 환경 만들어야”", "url": "https://biz.heraldcorp.com/article/10971240?ref=naver", "source": "네이버뉴스", "date": "2026.12.16", "summary": "MSDS는 화학물질의 이름과 유해성·위험성, 취급 시 주의사항, 응급조치 요령 등을 적은 자료로, 산업안전보건법은 사업주가 이를 작업장에 게시하거나 갖춰 두도록 하고 있다. 이 회장은 “현장에 가보면 멋있는 케이스에…", "tags": ["산안법", "MSDS", "안전보건"], "dupes": 1, "importance": 2, "extra": [], "image": "images/2026-12-17/7be0ae830246.jpg", "image_url": "https://wimg.heraldcorp.com/news/cms/2026/12/16/news-p.v1.20261216.d7d2ebb343e6403da75b7048554217b5_P1.jpg", "score": 25}, {"category": "뉴스/기사", "title": "[사설]울산산단 안전 성적표, 예산 아닌 '줄인 위험'이다", "raw_title": "[사설]울산산단 안전 성적표, 예산 아닌 '줄인 위험'이다", "url": "https://www.ksilbo.co.kr/news/articleView.html?idxno=1075417", "source": "네이버뉴스", "date": "2026.12.16", "summary": "화학물질안전원도 사외배관 정보 현행화와 QR 표지판 구축을 추진해 왔다. 그런데도 표식 부재로 수습이 지연됐다면 현장 적용을 따져야 한다. 사고 배관의 관제 여부와 경보·현장 대응의 연계도 확인해야 한다. 시설…", "tags": ["생활화학", "규제", "안전"], "dupes": 1, "importance": 2, "extra": [], "image": null, "image_url": null, "score": 25}, {"category": "살생물제", "title": "[제약 바이오 Pick] 해외 허가·ESG 평가·제품 승인", "raw_title": "[제약 바이오 Pick] 해외 허가·ESG 평가·제품 승인", "url": "https://www.lcnews.co.kr/news/articleView.html?idxno=213220", "source": "네이버뉴스", "date": "2026.12.16", "summary": "동아참메드의 과산화수소 기반 살균소독티슈 '이디와입스에이치피'는 화학물질안전원으로부터 살생물제품 승인을 받았다. 살생물제품 승인은 관련 법령에 따라 제품의 효능과 인체·환경 안전성을 심사하는 절차다….", "tags": ["살생물제", "살생물물질", "승인"], "dupes": 1, "importance": 2, "extra": [], "image": "images/2026-12-17/388f42d74c5a.jpg", "image_url": "https://cdn.lcnews.co.kr/news/photo/202612/213220_217333_188.jpg", "score": 25}, {"category": "살생물제", "title": "[제약업계 소식] 12월 16일", "raw_title": "[제약업계 소식] 12월 16일", "url": "http://www.doctorstimes.com/news/articleView.html?idxno=241589", "source": "네이버뉴스", "date": "2026.12.16", "summary": "■동아참메드, 살균소독티슈 '이디와입스에이치피' 살생물제품 승인 획득 동아참메드(대표이사 정재훈)는 살균소독티슈 '이디와입스에이치피(ED WIPES HP)'가 화학물질안전원으로부터 살생물제품 승인을 획득했다고…", "tags": ["살생물제", "살생물물질", "승인"], "dupes": 1, "importance": 2, "extra": [], "image": null, "image_url": null, "score": 25}, {"category": "화평법", "title": "켐토피아, ERP 연계로 화학물질 규제관리 지원", "raw_title": "켐토피아, ERP 연계로 화학물질 규제관리 지원…닥터CMS 적용 확대 추진", "url": "https://www.hellot.net/news/article.html?no=117164", "source": "네이버뉴스", "date": "2026.12.14", "summary": "화평법(화학물질의 등록 및 평가 등에 관한 법률)과 화관법(화학물질관리법) 등 화학물질 관련 규제에 대응하려면 기업은 물질 도입 전 규제 해당 여부를 확인하고, 도입 뒤에는 취급량과 인허가 현황, 법령 개정 사항을…", "tags": ["화평법", "등록", "유해성심사"], "dupes": 1, "importance": 2, "extra": [], "image": null, "image_url": null, "score": 23}, {"category": "화관법", "title": "장창훈의 알쏭달쏭한 특수물류 실무⑬", "raw_title": "장창훈의 알쏭달쏭한 특수물류 실무⑬", "url": "https://www.klnews.co.kr/news/articleView.html?idxno=324005", "source": "네이버뉴스", "date": "2026.12.14", "summary": "- 특정 물질이 위안법상 위험물이면서 화관법상 유해화학물질에 해당한다면, 두 법령의 기준을 모두 만족해야 한다. 위안법에 따른 완공검사를 마쳤더라도, 화관법 제24조에 명시된 취급시설 설치 및 관리 기준을 별도로…", "tags": ["화관법", "영업허가", "화학사고"], "dupes": 1, "importance": 2, "extra": [], "image": null, "image_url": null, "score": 23}, {"category": "산안법", "title": "중국 전자담배 생산 총량관리 본격화", "raw_title": "중국 전자담배 생산 총량관리 본격화… 인도네시아, 새로운 생산거점으...", "url": "https://www.stardailynews.co.kr/news/articleView.html?idxno=604422", "source": "네이버뉴스", "date": "2026.12.12", "summary": "중국 정부가 전자담배 산업에 대한 생산 총량관리를 강화하면서 글로벌 전자담배 공급망에도 변화가… 물질안전보건자료(MSDS) 제출을 의무화했다. 이어 8월 18일부터는 관련 용액의 전량 서류심사와 5종 증빙서류 제출을…", "tags": ["산안법", "MSDS", "안전보건"], "dupes": 1, "importance": 2, "extra": [], "image": "images/2026-12-17/5634de9fadb2.jpg", "image_url": "https://cdn.stardailynews.co.kr/news/photo/202612/604422_604913_758.jpg", "score": 22}, {"category": "산안법", "title": "[컬처핏A+(85)] 삼성바이오로직스 환경그룹, 9개 자격증으로 쌓은 전문성", "raw_title": "[컬처핏A+(85)] 삼성바이오로직스 환경그룹, 9개 자격증으로 쌓은 전문성...", "url": "https://www.news2day.co.kr/article/20261211500076", "source": "네이버뉴스", "date": "2026.12.11", "summary": "그는 입사 후 △기계정비산업기사 △위험물산업기사 △소방설비기사(기계·전기) △대기환경기사… 이력 △화학물질 안전보건자료(MSDS) 비치 여부 등을 차례로 확인한다. 현장에서는 설비 상태뿐 아니라 관련 표시와 서류…", "tags": ["산안법", "MSDS", "안전보건"], "dupes": 1, "importance": 2, "extra": [], "image": "images/2026-12-17/bd6d586835eb.jpg", "image_url": "https://cdn.news2day.co.kr/data2/content/image/2026/12/11/.cache/512/20261211500107.png", "score": 22}, {"category": "산안법", "title": "2026년 중대재해를 돌아보며", "raw_title": "2026년 중대재해를 돌아보며", "url": "https://www.labortoday.co.kr/news/articleView.html?idxno=238207", "source": "네이버뉴스", "date": "2026.12.10", "summary": "현대차·기아와 자동차부품산업회가 자동차 부품사 안전보건 수준 향상을 위한 공익사업을 수행하고… 폭발성 물질을 취급할 때는 물질안전보건자료(MSDS) 교육 및 특별안전보건교육을 철저하게 수행하고…", "tags": ["산안법", "MSDS", "안전보건"], "dupes": 1, "importance": 2, "extra": [{"title": "익산상공회의소, 2026년 공동안전관리자 지원사업 우수사례 최우수상", "date": "2026.12.10", "source": "네이버뉴스", "url": "https://sjbnews.com/news/news.php?number=895081"}], "image": null, "image_url": null, "score": 22}, {"category": "산안법", "title": "익산상의, 현장 중심의 지원과 유관기관 협력 강화", "raw_title": "익산상의, 현장 중심의 지원과 유관기관 협력 강화", "url": "http://www.jeollailbo.com/news/articleView.html?idxno=819438", "source": "네이버뉴스", "date": "2026.12.10", "summary": "한국산업안전보건공단 이사장상인 최우수상을 수상했다고 10일 밝혔다. 고용노동부와… 여기에 지게차 작업환경 개선과 가스설비 안전조치, 화학물질 안전보건자료(MSDS) 관리 등 실질적인 작업환경 개선도 이끌었다는…", "tags": ["산안법", "MSDS", "안전보건"], "dupes": 1, "importance": 2, "extra": [], "image": null, "image_url": null, "score": 22}], "slides": [{"no": "02", "title": "화평법 · 화관법", "count": 8, "cards": [{"category": "화관법", "title": "생명연·화학물질안전원, 연구실 화학사고 막는다", "raw_title": "생명연·화학물질안전원, 연구실 화학사고 막는다…안전관리 체계 구축...", "url": "https://cc.newdaily.co.kr/site/data/html/2026/12/16/2026121650064.html", "source": "네이버뉴스", "date": "2026.12.16", "summary": "한국생명공학연구원과 화학물질안전원은 15일 국가 과학기술분야 연구실의 사고 예방과 안전관리 강화를 골자로 한 업무협약을 맺었다. 이번 협약은 연구실 내 화학물질과 고압가스 취급 과정에서 발생할 수 있는…", "tags": ["화관법", "영업허가", "화학사고"], "dupes": 7, "importance": 3, "extra": ["화학물질안전원·생명연, 반도체 연구실 화학안전 강화 업무협약", "반도체 연구실 화학사고 예방 강화"], "image": "images/2026-12-17/c4f7d69ca53d.jpg", "image_url": "https://image.newdaily.co.kr/site/data/img/2026/12/16/2026121650064_0.jpg?u=20261216093500"}, {"category": "화관법", "title": "내년 유해화학물질 취급 사업장 안전관리 강화", "raw_title": "내년 유해화학물질 취급 사업장 안전관리 강화", "url": "https://www.ksilbo.co.kr/news/articleView.html?idxno=1075468", "source": "네이버뉴스", "date": "2026.12.16", "summary": "한편 내년부터 유해화학물질 관련 민원 접수는 종류별로 온라인 시스템인 '화관법 민원24'로 단계적으로 전환된다. 운반업 변경허가·신고와 시약판매업 신규·변경신고는 이미 온라인 접수를 권장하고 있으며, 필요할 경우…", "tags": ["화관법", "영업허가", "화학사고"], "dupes": 1, "importance": 2, "extra": [], "image": null, "image_url": null}, {"category": "화평법", "title": "켐토피아, ERP 연계로 화학물질 규제관리 지원", "raw_title": "켐토피아, ERP 연계로 화학물질 규제관리 지원…닥터CMS 적용 확대 추진", "url": "https://www.hellot.net/news/article.html?no=117164", "source": "네이버뉴스", "date": "2026.12.14", "summary": "화평법(화학물질의 등록 및 평가 등에 관한 법률)과 화관법(화학물질관리법) 등 화학물질 관련 규제에 대응하려면 기업은 물질 도입 전 규제 해당 여부를 확인하고, 도입 뒤에는 취급량과 인허가 현황, 법령 개정 사항을…", "tags": ["화평법", "등록", "유해성심사"], "dupes": 1, "importance": 2, "extra": [], "image": null, "image_url": null}]}, {"no": "03", "title": "살생물제", "count": 7, "cards": [{"category": "살생물제", "title": "동아참메드, 의료용 살균소독티슈 'ED WIPES HP' 살생물제품 승인 획득", "raw_title": "동아참메드, 의료용 살균소독티슈 'ED WIPES HP' 살생물제품 승인 획득", "url": "http://www.bizwnews.com/news/articleView.html?idxno=155459", "source": "네이버뉴스", "date": "2026.12.16", "summary": "동아에스티 계열사 동아참메드(대표 정재훈)는 자사 살균소독티슈 '이디와입스에이치피(ED WIPES HP)'가 화학물질안전원으로부터 살생물제품 승인을 받았다고 16일 밝혔다. 회사에 따르면 살생물제품…", "tags": ["살생물제", "살생물물질", "승인"], "dupes": 4, "importance": 2, "extra": ["동아참메드, 환경 표면 소독티슈 ‘이디와입스에이치피’ 살생물제품", "동아참메드, 의료시설 표면 소독 효능 인정", "다제내성균 등 병원 감염관리 수요 확대", "동아참메드, 살생물제품 승인"], "image": "images/2026-12-17/da2e79ba95d8.jpg", "image_url": "https://cliimage.commutil.kr/phpwas/restmb_allidxmake.php?pp=002&idx=999&simg=20261216182246054750204ead079118023320059.jpg&nmt=12"}]}, {"no": "04", "title": "산안법", "count": 8, "cards": [{"category": "산안법", "title": "경북교육청, 학교 공사현장 중대재해 예방 점검", "raw_title": "경북교육청, 학교 공사현장 중대재해 예방 점검", "url": "http://www.sisafocus.co.kr/news/articleView.html?idxno=368858", "source": "네이버뉴스", "date": "2026.12.11", "summary": "안전점검과 안전보건관리 컨설팅을 실시하고 있다. 경북교육청이 학교 공사현장의 산업재… 기계·공구 안전덮개 설치와 보호구 착용 점검, 물질안전보건자료(MSDS) 게시 및 관련 교육도 진행했다. 임종식…", "tags": ["산안법", "MSDS", "안전보건"], "dupes": 1, "importance": 3, "extra": ["경북교육청 중대재해예방안전단 학교 공사 현장 점검 실시"], "image": "images/2026-12-17/855768058f01.jpg", "image_url": "https://umq1gm7a8386.edge.naverncp.com/data2/content/image/2026/12/11/.cache/512/20261211500185.jpg"}, {"category": "산안법", "title": "익산상공회의소, 2026년 공동안전관리자 지원사업 우수사례 최우수상", "raw_title": "익산상공회의소, 2026년 공동안전관리자 지원사업 우수사례 최우수상 수...", "url": "https://sjbnews.com/news/news.php?number=895081", "source": "네이버뉴스", "date": "2026.12.10", "summary": "이번 공모는 고용노동부와 한국산업안전보건공단이 공동안전관리자 지원사업의 우수사례를 발굴·확산하기… 가스설비 안전조치, 화학물질 MSDS 관리 등 실질적인 현장 개선을 추진했다. 또한 유관기관 재정지원 및…", "tags": ["산안법", "MSDS", "안전보건"], "dupes": 1, "importance": 3, "extra": ["2026년 중대재해를 돌아보며"], "image": "images/2026-12-17/506dac8ffae1.jpg", "image_url": "http://sjbnews.com/data/data_file/thum_895081_202612_0.jpeg"}, {"category": "산안법", "title": "“중대재해 예방, 실수가 사고로 번지지 않는 업무 환경 만들어야”", "raw_title": "“중대재해 예방, 실수가 사고로 번지지 않는 업무 환경 만들어야”", "url": "https://biz.heraldcorp.com/article/10971240?ref=naver", "source": "네이버뉴스", "date": "2026.12.16", "summary": "MSDS는 화학물질의 이름과 유해성·위험성, 취급 시 주의사항, 응급조치 요령 등을 적은 자료로, 산업안전보건법은 사업주가 이를 작업장에 게시하거나 갖춰 두도록 하고 있다.", "tags": ["산안법", "MSDS", "안전보건"], "dupes": 1, "importance": 2, "extra": [], "image": "images/2026-12-17/7be0ae830246.jpg", "image_url": "https://wimg.heraldcorp.com/news/cms/2026/12/16/news-p.v1.20261216.d7d2ebb343e6403da75b7048554217b5_P1.jpg"}]}], "checkpoints": [{"category": "화관법", "title": "화관법 민원24 전환 대비", "body": "운반업·시약판매업 변경신고 창구가 온라인으로 옮겨집니다. 접수 경로를 먼저 확인하세요."}, {"category": "산안법", "title": "MSDS 게시·교육 실태 점검", "body": "현장 게시판과 서류를 함께 확인하세요. 점검기관은 둘 다 봅니다."}, {"category": "살생물제", "title": "살생물제품 승인 일정 재점검", "body": "표면소독제 등 신규 승인 사례가 나왔습니다. 자사 제품 허가 일정과 비교해 보세요."}], "cards": ["cards/2026-12-17/card-01.png", "cards/2026-12-17/card-02.png", "cards/2026-12-17/card-03.png", "cards/2026-12-17/card-04.png", "cards/2026-12-17/card-05.png"], "order": ["화평법", "화관법", "살생물제", "산안법", "해외법규", "공고/사업", "뉴스/기사"], "colors": {"화평법": "#FF2D55", "화관법": "#38BDF8", "살생물제": "#FFB020", "산안법": "#A3E635", "해외법규": "#A78BFA", "공고/사업": "#FB7185", "뉴스/기사": "#E5E7EB", "기타": "#FFD166"}, "calendar": {"updated": "2026-12-17", "range": {"from": "2026-12", "to": "2027-06"}, "categories": ["화평법", "화관법", "살생물제", "산안법", "기타"], "events": [{"id": "2026-12-19-ihae-38", "start": "2026-12-19", "end": "2026-12-19", "category": "화평법", "importance": 3, "title": "인체등유해성물질 38종 신규 지정·규정수량 고시 시행", "summary": "화학물질안전원고시 제2026-16호(지정)와 제2026-20호(규정수량)가 시행된다. 2026.9.18 지정된 38종이 새로 인체등유해성물질에 들어간다. 기존 취급 사업장은 물질별 경과조치(확인·표시·수입신고·판매자 고지 2027.7.1, 취급기준 2028.1.1)를 확인해야 한다.", "org": "화학물질안전원", "source": "진·리 법률사무소 뉴스레터(2026.10.26)", "url": "https://jinlee.co.kr/release/newsletter/1798/"}, {"id": "2027-01-01-cca-handling", "start": "2027-01-01", "end": "2027-01-01", "category": "화관법", "importance": 3, "title": "유해화학물질 취급기준 준수 의무 적용 (2025년 개편분)", "summary": "2025년 화관법 개편으로 새로 규제 대상이 된 물질을 2026.1.1 이전부터 취급해 온 사업장은 이 날까지 화관법 제13조·시행규칙 별표 1의 취급기준을 갖춰야 한다. 단기근로자 교육 등 시행규칙 개정안도 2027.1.1 시행을 목표로 입법예고됐다(공포 여부 확인 필요).", "org": "기후에너지환경부", "source": "진·리 법률사무소 뉴스레터(2026.10.26)", "url": "https://jinlee.co.kr/release/newsletter/1798/"}, {"id": "2027-01-01-cca-74", "start": "2027-01-01", "end": "2027-01-01", "category": "화관법", "importance": 2, "title": "2026.3.27 지정 74종 화학물질 확인·표시·수입신고·판매자 고지 기한", "summary": "2026.3.27 인체등유해성물질로 지정된 74종을 기존에 취급해 온 사업장의 경과조치 기한. 화학물질 확인(제9조), 표시(제16조), 수입신고(제20조), 판매자 고지(제29조의2)를 이 날까지 마쳐야 한다. 차아염소산나트륨은 예외적으로 2028.1.1부터 적용된다.", "org": "기후에너지환경부", "source": "진·리 법률사무소 뉴스레터(2026.10.26)", "url": "https://jinlee.co.kr/release/newsletter/1798/"}, {"id": "2027-01-01-cca-minwon24", "start": "2027-01-01", "end": "2027-06-30", "category": "화관법", "importance": 2, "title": "화관법 민원24 단계적 전환 (운반업·시약판매업 온라인 권장)", "summary": "2027년부터 유해화학물질 관련 민원이 종류별로 '화관법 민원24'로 단계적으로 전환된다. 운반업 변경허가·신고와 시약판매업 신규·변경신고는 온라인 접수를 권장하며 방문접수도 가능하다. 유해화학물질관리자 신고도 온라인 일원화가 예고돼 있다. 민원별 시행일은 화관법 민원24 공지 확인.", "org": "울산화학재난합동방재센터", "source": "경상일보(2026.12.17)", "url": "https://www.ksilbo.co.kr/news/articleView.html?idxno=1075468"}, {"id": "2027-01-01-osha-ra", "start": "2027-01-01", "end": "2027-01-01", "category": "산안법", "importance": 3, "title": "위험성평가 의무 위반 과태료 부과 개시 (상시 50인 이상)", "summary": "상시근로자 50인 이상(건설업 공사금액 50억 원 이상) 사업장부터 위험성평가 미실시 최대 1,000만 원, 근로자 참여·결과 공유 위반 최대 500만 원, 기록·보존 위반 최대 300만 원의 과태료가 부과된다. 50인 미만은 2028.1.1부터.", "org": "고용노동부", "source": "고용노동부 보도자료·뉴시스(2026.12.13)", "url": "https://www.newsis.com/view/NISX20261212_0003906506"}, {"id": "2027-01-08-osha-foreign", "start": "2027-01-08", "end": "2027-01-08", "category": "산안법", "importance": 2, "title": "외국인근로자 기초안전보건교육 의무 시행", "summary": "이 날 이후 외국인근로자를 새로 채용하는 사업주는 한국산업안전보건공단 등 지정 교육기관의 기초안전보건교육을 이수하게 해야 한다. 이미 받은 외국인 취업교육 등은 일부 면제될 수 있다. (산업안전보건법 제31조의2, 법률 제21853호)", "org": "고용노동부", "source": "국가법령정보센터", "url": "https://www.law.go.kr/LSW/lsRvsDocListP.do?lsId=001766"}, {"id": "2027-01-21-safety-show", "start": "2027-01-21", "end": "2027-01-24", "category": "기타", "importance": 1, "title": "2027 서울 세이프티쇼 (COEX)", "summary": "소방안전·산업안전·보호구·재난안전·화학물질 사고방지 용품까지 다루는 안전산업 전시회. 동아전람 주최로 코엑스에서 열린다.", "org": "동아전람", "source": "동아전람 공식 안내", "url": "https://www.dong-afairs.co.kr/sub_introduction/fair2.php?p_idx=344"}, {"id": "2027-01-28-osha-committee", "start": "2027-01-28", "end": "2027-01-28", "category": "산안법", "importance": 2, "title": "안전한일터위원회 출범·산업안전보건법령 위반 신고포상금 시행", "summary": "고용노동부장관을 위원장으로 하는 안전한일터위원회가 출범하고, 산업안전보건법령이나 명령 위반을 신고한 사람에게 예산 범위에서 포상금을 지급할 수 있는 근거가 시행된다. (법률 제22122호)", "org": "고용노동부", "source": "아웃소싱타임스(2026.10.28)", "url": "https://www.outsourcing.co.kr/news/articleView.html?idxno=204195"}, {"id": "2027-02-11-tsca", "start": "2027-02-11", "end": "2027-02-11", "category": "기타", "importance": 1, "title": "TSCA Developments 2027 (온라인 컨퍼런스)", "summary": "미국 화학물질 규제(TSCA)의 최근·예정 변경과 공급망 영향을 다루는 하루짜리 온라인 컨퍼런스.", "org": "Chemical Watch", "source": "Chemical Watch Events", "url": "https://events.chemicalwatch.com/?typeID=3"}, {"id": "2027-03-11-intl-chem-law", "start": "2027-03-11", "end": "2027-03-12", "category": "기타", "importance": 1, "title": "국제 화학물질법 온라인 세미나 2027 (Internationales Chemikalienrecht)", "summary": "EU REACH 20주년을 계기로 CLP 개정, 튀르키예 KKDiK, EU REACH PFAS 제한 제안, 우크라이나 UA REACH, 일본·베트남 규제를 다루는 이틀 온라인 세미나(독일어).", "org": "Lexxion", "source": "Lexxion 공식 안내", "url": "https://www.lexxion.eu/en/events/internationales-chemikalienrecht-2027/"}, {"id": "2027-03-15-chemcon", "start": "2027-03-15", "end": "2027-03-19", "category": "기타", "importance": 1, "title": "ChemCon The Americas 2027", "summary": "25개국 이상 규제기관과 산업계 전문가가 참여하는 화학물질 규제 국제 컨퍼런스(미주). 워크숍·세미나는 3.15, 본회의는 3.16~18.", "org": "ChemCon", "source": "ChemCon 공식 안내", "url": "https://chemcon.net/upcoming/"}, {"id": "2027-03-24-chemexpo", "start": "2027-03-24", "end": "2027-03-26", "category": "기타", "importance": 1, "title": "ChemExpo Korea 2027 (인천 송도컨벤시아)", "summary": "코팅·접착제·필름, 표면처리·도장, 지속가능 소재, 배터리·반도체·자동차 전자소재를 다루는 화학 소재 산업 전시회.", "org": "메쎄이상", "source": "ChemExpo Korea 2027 안내", "url": "https://chemexpokorea.com/"}, {"id": "2027-04-01-emission", "start": "2027-04-01", "end": "2027-04-30", "category": "화관법", "importance": 3, "title": "2026년도 화학물질 배출량조사 보고 (4.30 마감)", "summary": "대기·폐수 배출시설 설치 사업장 중 415종 조사대상 화학물질을 기준량 이상 취급한 사업장이 취급량·배출량·이동량을 화관법 민원24로 제출한다. 법정 보고기한은 4월 30일(폐기물처리업체는 위탁 물량 8월 31일까지 연기 가능).", "org": "기후에너지환경부", "source": "한강유역환경청·파이낸셜뉴스(2026.3.31)", "url": "https://www.fnnews.com/news/202603311932265709"}, {"id": "2027-04-19-regsummit", "start": "2027-04-19", "end": "2027-04-22", "category": "기타", "importance": 1, "title": "Regulatory Summit Europe 2027 (브뤼셀·온라인)", "summary": "EU 화학물질 관리 정책과 포장·전자제품·직업환경 규제를 다루는 연례 컨퍼런스(4.19~22).", "org": "Chemical Watch", "source": "Chemical Watch Events", "url": "https://events.chemicalwatch.com/?typeID=3"}, {"id": "2027-04-28-osha-stopwork", "start": "2027-04-28", "end": "2027-04-28", "category": "산안법", "importance": 3, "title": "작업중지 요구권 확대·반복 사망사고 과징금 시행", "summary": "산업재해가 '우려되는' 경우까지 작업중지를 요구할 수 있고 하청 근로자도 원청에 직접 요구할 수 있게 된다. 1년간 3명 이상 사망 시 최근 3년 평균 영업이익의 5% 이내 과징금, 건설업 산업안전보건관리비 계상·하청 관리 의무 확대도 함께 시행된다.", "org": "고용노동부", "source": "아웃소싱타임스(2026.10.28)·복지 나침반", "url": "https://www.outsourcing.co.kr/news/articleView.html?idxno=204195"}, {"id": "2027-04-30-disclosure", "start": "2027-04-30", "end": "2027-04-30", "category": "산안법", "importance": 2, "title": "안전보건 현황 공시 첫 공시 기한", "summary": "상시근로자 500명 이상 사업주(건설업은 연간 공사금액 1,200억 원 이상)는 안전보건관리체제·산업재해 현황·투자 내역 등을 매년 4월 30일까지 고용노동부가 지정한 홈페이지에 공시해야 한다. (산업안전보건법 제10조의2)", "org": "고용노동부", "source": "SafetyLog(2026.12.5)·복지 나침반", "url": "https://safetylog.kr/2027-safety-health-law-changes/"}, {"id": "2027-05-11-biocides", "start": "2027-05-11", "end": "2027-05-12", "category": "살생물제", "importance": 1, "title": "Biocides Symposium 2027 (함부르크·온라인)", "summary": "유럽 살생물제 규제의 최신·예정 변경을 다루는 이틀 심포지엄.", "org": "Chemical Watch", "source": "Chemical Watch Events", "url": "https://events.chemicalwatch.com/?typeID=3"}, {"id": "2027-05-15-cca-report", "start": "2027-05-15", "end": "2027-08-31", "category": "화관법", "importance": 2, "title": "유해화학물질 실적보고 (2026년 실적·8.31 마감)", "summary": "유해화학물질 영업자 등이 전년도 취급 실적을 화관법 민원24 '조사·보고 → 실적보고'에서 제출한다. 법정 제출기한은 8월 31일이며 미보고·거짓보고 시 1,000만 원 이하 과태료.", "org": "한국환경공단", "source": "화학물질관리법 시행규칙 제53조·화관법 민원24 안내", "url": "https://icis.mcee.go.kr/cdms/"}, {"id": "2027-06-05-envday", "start": "2027-06-05", "end": "2027-06-05", "category": "기타", "importance": 1, "title": "세계 환경의 날 (6월 5일)", "summary": "화학물질 배출 저감·생활화학제품 안전 캠페인이 집중되는 유관 기념일.", "org": "기후에너지환경부", "source": "기후에너지환경부", "url": "https://www.mcee.go.kr/"}, {"id": "2027-06-24-pfas", "start": "2027-06-24", "end": "2027-06-24", "category": "기타", "importance": 1, "title": "PFAS Global 2027 (온라인 컨퍼런스)", "summary": "세계 각국의 PFAS 규제·제한 동향을 다루는 하루짜리 온라인 컨퍼런스.", "org": "Chemical Watch", "source": "Chemical Watch Events", "url": "https://events.chemicalwatch.com/?typeID=3"}], "longterm": [{"date": "2027-07-01", "category": "화관법", "title": "2026.9.18 지정 38종 확인·표시·수입신고·판매자 고지 기한 / 2026.3.27 지정분 취급기준", "note": "38종 기존 취급자의 확인·표시·수입신고·판매자 고지 기한이 2027.7.1, 취급기준은 2028.1.1. 2026.3.27 지정 74종의 취급기준 기한은 2027.7.1."}, {"date": "2027-07-05", "category": "기타", "title": "2027 국제안전보건전시회 KISS (킨텍스 7.5~7.8)", "note": "산업안전·보호구·방폭·화학안전 전시회."}, {"date": "2027-12-31", "category": "화평법", "title": "기존화학물질(연 10~100톤) 등록유예기간 종료", "note": "화평법 시행령 제10조. 2027.12.31까지 등록을 완료해야 하며(공동등록 협의체·자료사용권 등 사전 준비 필요). 1~10톤 구간은 2030.12.31."}, {"date": "2027-12-31", "category": "살생물제", "title": "Ⅲ그룹 기존살생물물질 승인유예 종료 (제품보존용·제품표면처리용·섬유·가죽류용 보존제)", "note": "화학제품안전법 시행령 별표 1. 승인평가에 1년 6개월 이상이 걸려 조기 신청이 권고된다. 건축자재용 등은 2029.12.31."}, {"date": "2028-01-01", "category": "화관법", "title": "화학사고예방관리계획서·영업허가 및 영업신고 적용 (2025년 개편분)", "note": "2025년 개편으로 새로 규제 대상이 된 물질의 기존 취급자 기준. 취급시설 설치·관리기준은 2030.1.1."}, {"date": "2028-01-01", "category": "산안법", "title": "위험성평가 과태료 부과 개시 (상시 50인 미만·건설 50억 원 미만)", "note": "2027.1.1부터는 50인 이상 사업장에 먼저 적용."}]}}</script>
+<script>
+const ISSUE = JSON.parse(document.getElementById('issue').textContent);
+const CAL = ISSUE.calendar || {events:[], longterm:[], categories:[]};
+const FEED = document.getElementById('feed');
+const TABS = document.getElementById('tabs');
+const PROG = document.getElementById('prog');
+const catHex = c => (ISSUE.colors && ISSUE.colors[c]) || '#FF2D55';
+const catStyle = c => `--cat:${catHex(c)};--cat-ink:color-mix(in srgb, ${catHex(c)} var(--cat-pct), var(--ink))`;
+const esc = s => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KO = {'화평법':'K-REACH','화관법':'CCA','살생물제':'BIOCIDES','산안법':'OSHA-KR','뉴스/기사':'PRESS','해외법규':'GLOBAL','공고/사업':'NOTICE'};
+const TODAY = ISSUE.iso || '2026-12-17';
+let filter = 'all';
+let curView = 'feed';
+
+document.getElementById('hdDate').textContent = ISSUE.date + ' ' + ISSUE.weekday;
+
+/* ── 피드 ─────────────────────────────────────────────── */
+function tabList(){
+  const cats = ISSUE.order.filter(c => (ISSUE.counts[c]||0) > 0);
+  const items = [['all','오늘', ISSUE.total]].concat(cats.map(c => [c, c, ISSUE.counts[c]]));
+  TABS.innerHTML = items.map(([k,label,n]) =>
+    `<button class="tab" role="tab" data-k="${esc(k)}" aria-selected="${k===filter}">${esc(label)}<i>${n}</i></button>`).join('');
+}
+function photoHTML(src, cat, alt, extra=''){
+  if (src) return `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">${extra}`;
+  return `<div class="fallback"><span class="fnote">PHOTO · SOURCE ARTICLE</span><span>${esc(KO[cat]||'CHERRY')}</span></div>${extra}`;
+}
+function heroHTML(){
+  const cats = ISSUE.order.filter(c => ISSUE.counts[c]).length;
+  const rows = ISSUE.slides.filter(s => s.cards.length).map((s,i) => {
+    const c = s.cards[0];
+    return `<div class="row"><em>0${i+1}</em><span class="c">${esc(s.title)}</span><p>${esc(c.title)}</p></div>`;
+  }).join('');
+  return `<section class="story hero" style="${catStyle(ISSUE.headline_category)}">
+    <div class="photoband">
+      <span class="mark" aria-hidden="true">${esc(ISSUE.date.slice(5).replace('.',''))}</span>
+      ${photoHTML(ISSUE.headline_image, ISSUE.headline_category, ISSUE.headline)}
+    </div>
+    <div class="hero-body">
+      <div class="date"><span class="chip">${esc(ISSUE.headline_category)}</span>${esc(ISSUE.date)} ${esc(ISSUE.weekday)} · DAILY BRIEF</div>
+      <h1>${esc(ISSUE.headline)}</h1>
+      <p class="dek">${esc(ISSUE.headline_summary)}</p>
+      <div class="brief">${rows}</div>
+      <div class="stats">
+        <div><b>${ISSUE.total}</b><span>수집 기사</span></div>
+        <div><b>${cats}</b><span>규제 분야</span></div>
+        <div><b>${ISSUE.cluster_count}</b><span>대표 이슈</span></div>
+      </div>
+      <div class="cta">
+        <button class="btn solid" id="openCards">카드뉴스 5장 보기</button>
+        <button class="btn" id="jumpFirst">다음 이슈 →</button>
+      </div>
+      <p class="hint">위아래로 넘겨 오늘의 규제 동향을 한 장씩 · 상단 「캘린더」에 규제 일정</p>
+    </div>
+  </section>`;
+}
+function storyHTML(s, i, total){
+  const extras = (s.extra || []).slice(0,4);
+  return `<section class="story" style="${catStyle(s.category)}">
+    <div class="photoband">
+      <span class="mark" aria-hidden="true">${String(i).padStart(2,'0')}</span>
+      ${photoHTML(s.image, s.category, s.title)}
+      <div class="overlay">
+        <span class="chip">${esc(s.category)}</span>
+        <span class="chip plain">${esc(KO[s.category]||'')}</span>
+        <span class="idx">${String(i).padStart(2,'0')} / ${String(total).padStart(2,'0')}</span>
+      </div>
+    </div>
+    <div class="body">
+      <div class="meta-row"><span>${esc(s.date)}</span><span>·</span><span>${esc(s.source)}</span>${s.dupes>0?`<span class="chip plain">외 ${s.dupes}건</span>`:''}</div>
+      <h2>${esc(s.title)}</h2>
+      <p class="sum">${esc(s.summary)}</p>
+      ${s.tags && s.tags.length ? `<div class="tags">${s.tags.filter(t=>t!==s.category).slice(0,3).map(t=>`<span>#${esc(t)}</span>`).join('')}</div>` : ''}
+      ${extras.length ? `<div class="related"><h3>같은 사건 보도 ${extras.length + 1}건</h3>
+        <ul>${extras.slice(0,2).map(e=>`<li><em>${esc((e.date||'').slice(5))}</em>${esc(e.title)}</li>`).join('')}</ul></div>` : ''}
+    </div>
+    <div class="foot">
+      <div class="src"><b>${s.dupes>0?`관련 보도 ${s.dupes+1}건`:'단독 보도'}</b>${esc(KO[s.category]||'')} · ${esc(ISSUE.date)} 기준</div>
+      <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>
+    </div>
+  </section>`;
+}
+function closeHTML(){
+  return `<section class="story close" style="${catStyle(ISSUE.headline_category)}">
+    <div class="body">
+      <div class="meta-row"><span class="chip">CHECKPOINT</span><span class="idx">${esc(ISSUE.date)}</span></div>
+      <h2>오늘의 체크포인트</h2>
+      <p class="sub">수집된 동향에서 바로 확인할 수 있는 세 가지</p>
+      ${ISSUE.checkpoints.map((c,i)=>`<div class="cp" style="--c:${catHex(c.category)};--cat:${catHex(c.category)}">
+        <div class="n">0${i+1} · ${esc(c.category)}</div><b>${esc(c.title)}</b><p>${esc(c.body)}</p></div>`).join('')}
+      <div class="thumbs">${ISSUE.cards.map((src,i)=>`<button data-card="${i}" aria-label="카드 ${i+1} 보기"><img src="${esc(src)}" alt="Cherry 카드 ${i+1}" loading="lazy"></button>`).join('')}</div>
+    </div>
+    <div class="sign">
+      <b>🍒 Cherry</b> · RPC_Levenspiel · 화학안전 규제동향 데일리<br>
+      공개 기사를 매일 오전 6시에 수집·요약합니다. 정확한 내용은 원문을 확인하세요.<br>
+      <a href="https://github.com/Levenspiel17/chem-newsletter" target="_blank" rel="noopener noreferrer">수집 기준·아카이브 보기 ↗</a>
+    </div>
+  </section>`;
+}
+function render(){
+  const list = filter === 'all' ? ISSUE.stories : ISSUE.stories.filter(s => s.category === filter);
+  let html = filter === 'all' ? heroHTML() : '';
+  html += list.map((s,i)=>storyHTML(s, i+1, list.length)).join('');
+  html += closeHTML();
+  FEED.innerHTML = html;
+  FEED.scrollTop = 0;
+  PROG.style.width = '0%';
+  document.querySelectorAll('[data-card]').forEach(b => b.onclick = () => openViewer(+b.dataset.card));
+  const oc = document.getElementById('openCards');
+  if (oc) oc.onclick = () => openViewer(0);
+  const jf = document.getElementById('jumpFirst');
+  if (jf) jf.onclick = () => FEED.scrollBy({top: FEED.clientHeight, behavior:'smooth'});
+}
+TABS.addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  filter = b.dataset.k;
+  TABS.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t === b)));
+  render();
+});
+FEED.addEventListener('scroll', () => {
+  const h = FEED.scrollHeight - FEED.clientHeight;
+  PROG.style.width = (h > 0 ? (FEED.scrollTop / h) * 100 : 0) + '%';
+}, {passive:true});
+
+/* ── 상단 뷰 전환 (피드 ↔ 캘린더) ────────────────────── */
+const CALVIEW = document.getElementById('view-calendar');
+const FEEDBAR = document.getElementById('feedbar');
+document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.view)));
+function setView(view){
+  curView = view;
+  document.querySelectorAll('.nav-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+  if (view === 'calendar') {
+    FEED.style.display = 'none';
+    FEEDBAR.style.display = 'none';
+    CALVIEW.hidden = false; CALVIEW.classList.add('open');
+    CALVIEW.scrollTop = 0;
+    if (!calReady) initCalendar();
+  } else {
+    CALVIEW.classList.remove('open'); CALVIEW.hidden = true;
+    FEED.style.display = '';
+    FEEDBAR.style.display = '';
+  }
+}
+
+/* ── 캘린더 ───────────────────────────────────────────── */
+let calReady = false, calMonth = 0, selDay = null, calView = 'list', calCat = 'all';
+const Cal = CAL.events || [];
+const MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const DOW = ['일','월','화','수','목','금','토'];
+const CATS = (CAL.categories && CAL.categories.length ? CAL.categories : ['화평법','화관법','살생물제','산안법','기타']);
+const CAL_MONTHS = [];
+(function(){
+  const first = (CAL.range && CAL.range.from) || '2026-12';
+  const last = (CAL.range && CAL.range.to) || '2027-06';
+  let [y,m] = first.split('-').map(Number); let [ly,lm] = last.split('-').map(Number);
+  while (y < ly || (y === ly && m <= lm)) { CAL_MONTHS.push({y, m: m-1}); m++; if (m>12){m=1;y++;} }
+})();
+const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const parseISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const fmtRange = ev => {
+  const a = ev.start, b = ev.end || ev.start;
+  const f = s => { const d = parseISO(s); return d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + String(d.getDate()).padStart(2,'0'); };
+  return a === b ? f(a) : f(a) + ' – ' + f(b);
+};
+const evCatStyle = ev => `--ec:${catHex(ev.category)};--cat:${catHex(ev.category)}`;
+function calMatches(ev){ return calCat === 'all' || ev.category === calCat; }
+function eventsOn(key){
+  return Cal.filter(ev => calMatches(ev) && key >= ev.start && key <= (ev.end || ev.start))
+            .sort((a,b) => a.start.localeCompare(b.start) || (b.importance||0)-(a.importance||0));
+}
+function initCalendar(){
+  calReady = true;
+  document.getElementById('cBase').textContent = TODAY.replaceAll('-','.');
+  const firstKey = (CAL.range && CAL.range.from ? CAL.range.from + '-01' : '2026-12-01');
+  const anchor = TODAY;
+  const a = parseISO(anchor);
+  let idx = CAL_MONTHS.findIndex(m => m.y === a.getFullYear() && m.m === a.getMonth());
+  calMonth = idx >= 0 ? idx : (a < parseISO(firstKey) ? 0 : CAL_MONTHS.length - 1);
+  // 오늘에 일정이 없으면 가장 가까운 다음 일정(없으면 첫 일정) 날짜를 선택
+  let sel = anchor;
+  if (!eventsOn(anchor).length) {
+    const upcoming = Cal.filter(ev => ev.start >= anchor).sort((x,y) => x.start.localeCompare(y.start))[0]
+                 || Cal.slice().sort((x,y) => x.start.localeCompare(y.start))[0];
+    if (upcoming) {
+      sel = upcoming.start;
+      const d = parseISO(sel);
+      const i2 = CAL_MONTHS.findIndex(m => m.y === d.getFullYear() && m.m === d.getMonth());
+      if (i2 >= 0) calMonth = i2;
+    }
+  }
+  selDay = sel;
+  renderCatFilters();
+  renderCalendarAll();
+  bindCal();
+}
+function renderCatFilters(){
+  const box = document.getElementById('cCats');
+  const counts = {'all': Cal.length};
+  CATS.forEach(c => counts[c] = Cal.filter(e => e.category === c).length);
+  box.innerHTML = [['all','전체']].concat(CATS.map(c => [c,c])).map(([k,label]) =>
+    `<button class="c-chip" data-cat="${esc(k)}" aria-pressed="${k===calCat}">${esc(label)}<span class="cnt">${counts[k]||0}</span></button>`).join('');
+  document.getElementById('calBadge').textContent = Cal.length;
+  document.getElementById('cLegend').innerHTML = CATS.map(c => `<span><i style="background:${catHex(c)}"></i>${esc(c)}</span>`).join('');
+}
+function bindCal(){
+  document.getElementById('cCats').addEventListener('click', e => {
+    const b = e.target.closest('.c-chip'); if (!b) return;
+    calCat = b.dataset.cat;
+    document.querySelectorAll('#cCats .c-chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    renderCalendarAll();
+  });
+  document.getElementById('cPrev').addEventListener('click', () => { if (calMonth > 0) { calMonth--; renderCalendarAll(); } });
+  document.getElementById('cNext').addEventListener('click', () => { if (calMonth < CAL_MONTHS.length - 1) { calMonth++; renderCalendarAll(); } });
+  document.querySelectorAll('[data-cview]').forEach(b => b.addEventListener('click', () => {
+    calView = b.dataset.cview;
+    document.querySelectorAll('[data-cview]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    renderCalendarAll();
+  }));
+  document.getElementById('cGrid').addEventListener('click', e => {
+    const cell = e.target.closest('.c-cell'); if (!cell || cell.classList.contains('is-empty')) return;
+    selDay = cell.dataset.day; renderCalendarAll();
+  });
+  document.getElementById('cDayList').addEventListener('click', e => {
+    const row = e.target.closest('[data-evi]'); if (row) openEvent(Number(row.dataset.evi));
+  });
+  document.getElementById('cTimeline').addEventListener('click', e => {
+    const row = e.target.closest('[data-evi]'); if (row) openEvent(Number(row.dataset.evi));
+  });
+}
+function renderCalendarAll(){
+  const mo = CAL_MONTHS[calMonth] || {y:2026, m:11};
+  const first = new Date(mo.y, mo.m, 1), lastD = new Date(mo.y, mo.m + 1, 0);
+  const fk = iso(first), lk = iso(lastD);
+  const inMonth = CAL_MONTHS.length ? Cal.filter(ev => calMatches(ev) && ev.start <= lk && (ev.end || ev.start) >= fk) : [];
+  const label = mo.y + '년 ' + (mo.m + 1) + '월';
+  document.getElementById('cMonthLabel').innerHTML = label + '<span>' + inMonth.length + ' 일정</span>';
+  document.getElementById('cTotal').textContent = Cal.filter(calMatches).length;
+  document.getElementById('cPrev').disabled = calMonth === 0;
+  document.getElementById('cNext').disabled = calMonth === CAL_MONTHS.length - 1;
+  const showMonth = calView === 'month';
+  document.getElementById('cBody').hidden = !showMonth;
+  document.getElementById('cTimeline').hidden = showMonth;
+  if (showMonth) { renderGrid(mo); renderDay(); } else renderTimeline();
+  renderLong();
+}
+function renderGrid(mo){
+  const g = document.getElementById('cGrid');
+  const first = new Date(mo.y, mo.m, 1);
+  const days = new Date(mo.y, mo.m + 1, 0).getDate();
+  const lead = first.getDay();
+  let html = '';
+  for (let i = 0; i < lead; i++) html += '<button class="c-cell is-empty" tabindex="-1" aria-hidden="true"></button>';
+  for (let d = 1; d <= days; d++) {
+    const key = iso(new Date(mo.y, mo.m, d));
+    const evs = eventsOn(key);
+    const starts = [...new Set(evs.filter(e => e.start === key).map(e => e.category))];
+    const cls = ['c-cell']; if (evs.length) cls.push('has'); if (key === selDay) cls.push('sel'); if (key === TODAY) cls.push('today');
+    let dots = (starts.length ? starts : [...new Set(evs.map(e => e.category))]).slice(0,4)
+      .map(c => `<i class="c-dot" style="background:${catHex(c)}"></i>`).join('');
+    const mini = evs.length ? `<div class="c-mini">${evs.length}</div>` : '';
+    html += `<button class="${cls.join(' ')}" data-day="${key}" aria-label="${key}, ${evs.length}개 일정"><span class="c-dnum">${d}</span><div class="c-dots">${dots}</div>${mini}</button>`;
+  }
+  const pad = (7 - ((lead + days) % 7)) % 7;
+  for (let i = 0; i < pad; i++) html += '<button class="c-cell is-empty" tabindex="-1" aria-hidden="true"></button>';
+  g.innerHTML = html;
+}
+function evCardHTML(ev){
+  const i = Cal.indexOf(ev);
+  return `<div class="c-ev" style="${evCatStyle(ev)}">
+    <div class="c-ev-top"><span class="c-ev-cat">${esc(ev.category)}</span><span class="c-ev-date">${esc(fmtRange(ev))}</span></div>
+    <p class="c-ev-t" data-evi="${i}">${esc(ev.title)}</p>
+    <p class="c-ev-org">${esc(ev.org||'')}</p>
+    <p class="c-ev-note">${esc(ev.summary||'')}</p>
+    <div class="c-ev-acts">
+      <button data-evi="${i}">출처·저장</button>
+      <a href="${esc(ev.url||'#')}" target="_blank" rel="noopener noreferrer">출처 열기 ↗</a>
+    </div>
+  </div>`;
+}
+function renderDay(){
+  const key = selDay || TODAY;
+  const d = parseISO(key);
+  const evs = eventsOn(key);
+  document.getElementById('cDayTitle').textContent = d.getFullYear() + '년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')';
+  document.getElementById('cDayMeta').textContent = (key === TODAY ? '오늘 · ' : '') + (evs.length ? evs.length + '개 일정' : '일정 없음');
+  const list = document.getElementById('cDayList');
+  if (!evs.length) {
+    list.innerHTML = '<div class="c-empty">이 날짜에는 걸린 일정이 없어요. 점이 찍힌 날짜를 눌러 보세요 — 점 색이 분야(화평법·화관법·살생물제·산안법·기타)를 나타냅니다.</div>';
+    return;
+  }
+  list.innerHTML = evs.map(evCardHTML).join('');
+}
+function renderTimeline(){
+  const list = Cal.filter(calMatches).slice().sort((a,b) => a.start.localeCompare(b.start));
+  const byMonth = {};
+  list.forEach(ev => { const k = ev.start.slice(0,7); (byMonth[k] = byMonth[k] || []).push(ev); });
+  const html = Object.keys(byMonth).sort().map(k => {
+    const [y,m] = k.split('-').map(Number);
+    const rows = byMonth[k].map(ev => {
+      const i = Cal.indexOf(ev);
+      const a = parseISO(ev.start), b = ev.end ? parseISO(ev.end) : null;
+      const end = b && ev.end !== ev.start ? (b.getMonth() === a.getMonth() ? '–' + b.getDate() : '–' + (b.getMonth()+1) + '.' + b.getDate()) : '';
+      return `<div class="c-tl-row" data-evi="${i}" style="${evCatStyle(ev)}">
+        <div class="c-tl-date"><b>${a.getDate()}</b>${esc(DOW[a.getDay()])}${esc(end)}</div>
+        <div class="c-tl-body"><p class="c-tl-t">${esc(ev.title)}</p>
+        <div class="c-tl-meta"><span class="c-ev-cat">${esc(ev.category)}</span><span>${esc(ev.org||'')}</span></div></div></div>`;
+    }).join('');
+    return `<div class="c-tl-month"><div class="c-tl-h"><h3>${y}년 ${m}월</h3><span>${byMonth[k].length} 일정</span></div>${rows}</div>`;
+  }).join('');
+  document.getElementById('cTimeline').innerHTML = html || '<div class="c-empty">조건에 맞는 일정이 없습니다. 필터를 바꿔 보세요.</div>';
+}
+function renderLong(){
+  const box = document.getElementById('cLong');
+  const lt = CAL.longterm || [];
+  if (!lt.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<h3>장기 체크포인트</h3><p class="sub">2027년 하반기 이후로 이어지는 주요 기한 — 미리 캘린더에 표시해 두세요.</p>` +
+    lt.map(x => `<div class="c-long-row"><b><em>${esc(x.date.replaceAll('-','.'))}</em>${esc(x.title)}</b><p>${esc(x.note||'')}</p></div>`).join('');
+  const note = document.getElementById('cNote');
+  note.innerHTML = `<strong>출처.</strong> 고용노동부·기후에너지환경부·화학물질안전원·국가법령정보센터의 공고와 각 행사 주최 측 공식 안내를 기준으로 ${esc(CAL.updated||TODAY)} 확인했습니다. 법령 시행일은 추후 개정으로 바뀔 수 있으므로 실행 전 원문과 담당 기관 공지를 다시 확인하세요.`;
+}
+function openEvent(i){
+  const ev = Cal[i]; if (!ev) return;
+  document.getElementById('evmCard').innerHTML =
+    `<div class="evm-k">${esc(ev.category)} · ${esc(ev.org||'')}</div>` +
+    `<h3 class="evm-t" id="evmT">${esc(ev.title)}</h3>` +
+    `<div class="evm-row"><b>일시</b><span>${esc(fmtRange(ev))}</span></div>` +
+    `<div class="evm-row"><b>주관</b><span>${esc(ev.org||'—')}</span></div>` +
+    `<p class="evm-note">${esc(ev.summary||'')}</p>` +
+    `<div class="evm-acts">` +
+      `<button class="primary" id="evmIcs">캘린더에 저장 (.ics)</button>` +
+      `<a href="${esc(ev.url||'#')}" target="_blank" rel="noopener noreferrer">출처 열기 ↗</a>` +
+      `<button id="evmClose">닫기</button>` +
+    `</div>`;
+  document.getElementById('evm').classList.add('open');
+  document.getElementById('evmIcs').onclick = () => downloadICS(ev);
+  document.getElementById('evmClose').onclick = closeEvent;
+}
+function closeEvent(){ document.getElementById('evm').classList.remove('open'); }
+document.getElementById('evm').addEventListener('click', e => { if (e.target.id === 'evm') closeEvent(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEvent(); });
+function downloadICS(ev){
+  const stamp = s => s.replace(/-/g,'');
+  const endD = parseISO(ev.end || ev.start); endD.setDate(endD.getDate() + 1);
+  const esc2 = s => String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Cherry//Regulatory Calendar//KO','CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT', 'UID:cherry-' + stamp(ev.start) + '-' + Math.abs(ev.title.split('').reduce((h,c)=>((h*31+c.charCodeAt(0))|0),0)) + '@cherry',
+    'DTSTAMP:' + stamp(TODAY) + 'T000000Z', 'DTSTART;VALUE=DATE:' + stamp(ev.start), 'DTEND;VALUE=DATE:' + stamp(iso(endD)),
+    'SUMMARY:' + esc2('[' + ev.category + '] ' + ev.title), 'DESCRIPTION:' + esc2((ev.summary||'') + ' — ' + (ev.url||'')),
+    'URL:' + (ev.url||''), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const blob = new Blob([lines], {type:'text/calendar;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cherry-' + ev.start + '.ics';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+
+/* ── 카드뉴스 뷰어 ───────────────────────────────────── */
+const viewer = document.getElementById('viewer');
+const vImg = document.getElementById('viewerImg');
+const vCap = document.getElementById('viewerCap');
+let vi = 0;
+function openViewer(i){
+  vi = (i + ISSUE.cards.length) % ISSUE.cards.length;
+  vImg.src = ISSUE.cards[vi];
+  vCap.textContent = `CARD ${vi+1} / ${ISSUE.cards.length} · ${ISSUE.date}`;
+  viewer.setAttribute('open','');
+}
+document.getElementById('viewerClose').onclick = () => viewer.removeAttribute('open');
+document.getElementById('prev').onclick = () => openViewer(vi-1);
+document.getElementById('share').onclick = async () => {
+  const src = ISSUE.cards[vi];
+  const name = `cherry-${ISSUE.date.replaceAll('.','')}-card-0${vi+1}.png`;
+  try {
+    const blob = await (await fetch(src)).blob();
+    const file = new File([blob], name, {type:'image/png'});
+    if (navigator.canShare && navigator.canShare({files:[file]})) {
+      await navigator.share({files:[file], title:'Cherry — 화학안전 매거진', text:`${ISSUE.date} 화학안전 규제동향`});
+      return;
+    }
+  } catch (e) { /* 공유 시트를 못 쓰면 저장으로 */ }
+  const a = document.createElement('a');
+  a.href = src; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+};
+document.getElementById('next').onclick = () => openViewer(vi+1);
+viewer.addEventListener('click', e => { if (e.target === viewer) viewer.removeAttribute('open'); });
+let tx = 0;
+viewer.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive:true});
+viewer.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 45) openViewer(vi + (dx < 0 ? 1 : -1));
+}, {passive:true});
+document.addEventListener('keydown', e => {
+  if (!viewer.hasAttribute('open')) return;
+  if (e.key === 'Escape') viewer.removeAttribute('open');
+  if (e.key === 'ArrowLeft') openViewer(vi-1);
+  if (e.key === 'ArrowRight') openViewer(vi+1);
+});
+
+tabList();
+render();
+document.getElementById('calBadge').textContent = (CAL.events || []).length;
+</script>
+</body>
+</html>

@@ -38,7 +38,7 @@ body{
 }
 .app{height:100svh;display:flex;flex-direction:column;max-width:620px;margin:0 auto;position:relative;background:var(--bg);overflow:hidden}
 @media (min-width:760px){.app{box-shadow:0 0 0 1px var(--line),0 40px 120px rgba(0,0,0,.45)}}
-/* 탭이 5개(피드·아카이브·카드뉴스·캘린더·MEETING PACK) — 좁은 폭에서도 모두 보이게 */
+/* 탭이 5개(피드·카드뉴스·캘린더·MEETING PACK·아카이브) — 좁은 폭에서도 모두 보이게 */
 @media (max-width:480px){
   .nav-tab{padding:9px 7px 10px;font-size:12.5px;gap:4px}
   .nav-tab em{display:none}
@@ -73,6 +73,10 @@ header{flex:0 0 auto;background:linear-gradient(180deg,var(--bg) 72%,color-mix(i
 .nav-tab em{font-style:normal;font-size:10px;font-weight:800;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}
 .nav-tab[aria-selected="true"]{color:var(--ink);background:var(--panel);box-shadow:inset 0 -2px 0 var(--accent)}
 .nav-tab[aria-selected="true"] em{background:var(--accent);color:var(--on-accent)}
+/* 구독(유료) 전용 배지 — MEETING PACK · 아카이브 탭/섹션 헤더 */
+.nav-tab .subpill{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.02em;line-height:1.6;padding:1px 5px;border-radius:999px;color:#FFF4F5;background:linear-gradient(135deg,var(--accent),#FF5E8A);white-space:nowrap}
+.nav-tab[aria-selected="true"] .subpill{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.subpill-lg{display:inline-flex;align-items:center;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;line-height:1.5;padding:2px 9px;margin-left:8px;border-radius:999px;color:#FFF4F5;background:linear-gradient(135deg,var(--accent),#FF5E8A);box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 38%,transparent);vertical-align:1px;white-space:nowrap}
 .hd-rule{height:1px;background:var(--line);margin:0}
 .feedbar{position:relative;border-bottom:1px solid var(--line)}
 .subtabs{display:flex;gap:5px;overflow-x:auto;padding:7px 16px 8px;scrollbar-width:none}
@@ -471,11 +475,12 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
 .viewer .close{position:absolute;top:calc(var(--safe-t) + 10px);right:14px;background:none;border:0;color:#FFB3C1;font-size:21px;cursor:pointer}
 @media (max-height:800px){.hero .hint{display:none}}
 @media (prefers-reduced-motion:reduce){.feed{scroll-behavior:auto}.progress b{transition:none}.a-panel,.a-chev,.a-item{transition:none}}
-/* 좁은 폭에서 5개 탭(피드·아카이브·카드뉴스·캘린더·MEETING PACK)이 한 줄에 다 보이게 — 뒤쪽 규칙을 덮어쓴다 */
+/* 좁은 폭에서 5개 탭(피드·카드뉴스·캘린더·MEETING PACK·아카이브)이 한 줄에 다 보이게 — 뒤쪽 규칙을 덮어쓴다 */
 @media (max-width:480px){
-  .mainnav{padding:8px 10px 0;gap:0}
-  .mainnav .nav-tab{padding:9px 6px 10px;font-size:11.5px;gap:3px}
+  .mainnav{padding:8px 8px 0;gap:0}
+  .mainnav .nav-tab{padding:9px 5px 10px;font-size:11px;gap:3px}
   .mainnav .nav-tab em{display:none}
+  .mainnav .nav-tab .subpill{font-size:8px;padding:1px 4px}
 }
 </style>
 </head>
@@ -488,10 +493,10 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
     </div>
     <nav class="mainnav" role="tablist" aria-label="보기">
       <button class="nav-tab" role="tab" data-view="feed" aria-selected="true" aria-controls="feed">피드</button>
-      <button class="nav-tab" role="tab" data-view="archive" aria-selected="false" aria-controls="view-archive">아카이브<em id="allBadge">0</em></button>
       <button class="nav-tab" role="tab" data-view="cards" aria-selected="false" aria-controls="view-cards">카드뉴스<em>8</em></button>
       <button class="nav-tab" role="tab" data-view="calendar" aria-selected="false" aria-controls="view-calendar">캘린더<em id="calBadge">0</em></button>
-      <button class="nav-tab" role="tab" data-view="pack" aria-selected="false" aria-controls="view-pack">MEETING PACK</button>
+      <button class="nav-tab" role="tab" data-view="pack" aria-selected="false" aria-controls="view-pack">MEETING PACK<span class="subpill">구독</span></button>
+      <button class="nav-tab" role="tab" data-view="archive" aria-selected="false" aria-controls="view-archive">아카이브<span class="subpill">구독</span><em id="allBadge">0</em></button>
     </nav>
     <div class="hd-rule"></div>
     <div class="feedbar" id="feedbar">
@@ -505,7 +510,7 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
 
   <section class="allview" id="view-archive" aria-label="CHERRY ARCHIVE — 누적 규제 아카이브 및 통합 검색" hidden>
     <div class="a-wrap">
-      <div class="a-eyebrow"><picture><source media="(prefers-color-scheme:light)" srcset="brand/rpc17-logo-compact-light.png"><img class="eyebrowlogo" src="brand/rpc17-logo-compact-dark.png" alt="RPC17"></picture>RPC1 : Cherry — CHERRY ARCHIVE · <span id="aCount">0 STORIES</span></div>
+      <div class="a-eyebrow"><picture><source media="(prefers-color-scheme:light)" srcset="brand/rpc17-logo-compact-light.png"><img class="eyebrowlogo" src="brand/rpc17-logo-compact-dark.png" alt="RPC17"></picture>RPC1 : Cherry — CHERRY ARCHIVE · <span id="aCount">0 STORIES</span><span class="subpill-lg">구독</span></div>
       <h1 class="a-title">누적 규제 <em>아카이브</em> · 통합 검색</h1>
       <p class="a-lead">지금까지 수집한 유효 기사 <b id="aTotalNum">0</b>건을 누적 관리합니다. <b>제목 · 원문 제목 · 요약 · 원문 본문 · 출처</b>에서 관련 검색어를 찾아 즉시 걸러 주고, 결과는 <b>하이라이트</b>됩니다. 항목을 누르면 요약과 원문 전문이 아래로 펼쳐집니다. <span id="aRangeNote"></span></p>
       <div class="a-search">
@@ -584,7 +589,7 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
 
   <section class="deckview" id="view-pack" aria-label="CHERRY MEETING PACK — 주간·월간 회의용 브리핑 자료" hidden>
     <div class="d-wrap">
-      <div class="d-eyebrow"><picture><source media="(prefers-color-scheme:light)" srcset="brand/rpc17-logo-compact-light.png"><img class="eyebrowlogo" src="brand/rpc17-logo-compact-dark.png" alt="RPC17"></picture>RPC1 : Cherry — CHERRY MEETING PACK · WEEKLY &amp; MONTHLY</div>
+      <div class="d-eyebrow"><picture><source media="(prefers-color-scheme:light)" srcset="brand/rpc17-logo-compact-light.png"><img class="eyebrowlogo" src="brand/rpc17-logo-compact-dark.png" alt="RPC17"></picture>RPC1 : Cherry — CHERRY MEETING PACK<span class="subpill-lg">구독</span></div>
       <h1 class="d-title">매거진이 그대로,<br><em>회의 첫 10분</em></h1>
       <span class="d-tag">RPC17 · RPC1 : Cherry — CHERRY MEETING PACK · 회의용 브리핑 자료</span>
       <p class="d-lead">매일 아침 수집·편집한 Cherry 매거진 데이터를 <b>팀 주간 회의용·임원 월간 보고용 PPT·PDF</b>로 그대로 만듭니다. 주간 브리핑은 이번 주 핵심 규제 TOP 3·국내 동향·해외 5권역·체크리스트·향후 2주 캘린더를, 월간 브리핑은 이달의 규제 트렌드와 2027년 1월·상반기 시행 법령 총정리를 담습니다.</p>
@@ -599,7 +604,7 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
       <p class="d-cap" style="margin-bottom:0">주간·월간 브리핑 샘플 미리보기 — 주간 표지·TOP 3 / 월간 표지·시행 법령 슬라이드</p>
       <img class="d-shot" id="packPreview" src="samples/meeting-sample-preview.png" alt="CHERRY MEETING PACK 주간·월간 브리핑 샘플 미리보기">
       <div class="d-acts" id="packActs"></div>
-      <p class="d-note">※ 위 샘플은 <span id="packDate"></span> 데이터 기준이며, 유료 구독은 제안 단계입니다. 발행 주기(주간·월간)와 전달 방식(메일·QR·공유 링크)을 정해 회신해 주세요.</p>
+      <p class="d-note">※ 위 샘플은 <span id="packDate"></span> 데이터 기준이며, 구독 서비스는 제안 단계입니다. 발행 주기(주간·월간)와 전달 방식(메일·QR·공유 링크)을 정해 회신해 주세요.</p>
       <div class="d-sect">CORE SUBSCRIPTION SERVICES · 핵심 구독 서비스</div>
       <div class="d-svcs">
         <a class="d-svc" href="#pack">

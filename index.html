@@ -1021,7 +1021,7 @@ function renderAll(){
     html = `<div class="a-sec"><div class="a-sec-h"><h2>${esc(aCat === '뉴스/기사' ? '뉴스/기사' : aCat)}</h2><span class="n">${shown.length}건</span></div>
       ${shown.map(it => aItemHTML(it, n++, terms)).join('')}</div>`;
   }
-  html += `<p class="a-end">🍒 RPC1 : Cherry · RPC17 — <b>CHERRY ARCHIVE</b> 누적 기사 ${totalN}건 전부를 실었습니다.<br>기사 본문은 원문에서 추출한 전문이며, 원문 확인은 「원문 열기」로 이어집니다.</p>`;
+  html += `<p class="a-end"><picture><source media="(prefers-color-scheme:light)" srcset="brand/rpc17-mark-light.png"><img class="signmark" src="brand/rpc17-mark-dark.png" alt="RPC17"></picture>RPC1 : Cherry · RPC17 — <b>CHERRY ARCHIVE</b> 누적 기사 ${totalN}건 전부를 실었습니다.<br>기사 본문은 원문에서 추출한 전문이며, 원문 확인은 「원문 열기」로 이어집니다.</p>`;
   document.getElementById('aList').innerHTML = html;
   aToolState(0, shown.length);
   if (q && shown.length && shown.length <= 3) {

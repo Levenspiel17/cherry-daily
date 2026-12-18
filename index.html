@@ -1594,6 +1594,7 @@ tabList();
 render();
 document.getElementById('calBadge').textContent = (CAL.events || []).length;
 document.getElementById('allBadge').textContent = (ISSUE.items || []).length;
+document.getElementById('todayBadge').textContent = (ISSUE.today_items || []).length;
 const h0 = location.hash.replace('#', '');
 if (h0) setView(viewFromHash());
 window.addEventListener('hashchange', () => { setView(viewFromHash()); });

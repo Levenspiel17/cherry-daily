@@ -438,6 +438,7 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
 .d-sect::after{content:"";flex:1;height:1px;background:var(--line)}
 .d-svcs{display:grid;grid-template-columns:1fr;gap:10px}
 @media (min-width:520px){.d-svcs{grid-template-columns:1fr 1fr}}
+@media (min-width:680px){.d-svcs{grid-template-columns:repeat(3,1fr)}}
 .d-svc{display:block;text-decoration:none;color:var(--ink);border:1px solid color-mix(in srgb,var(--gold) 38%,transparent);
   background:color-mix(in srgb,var(--gold) 7%,transparent);border-radius:16px;padding:14px 14px 13px}
 .d-svc.arch{border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
@@ -494,7 +495,7 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
     <nav class="mainnav" role="tablist" aria-label="보기">
       <button class="nav-tab" role="tab" data-view="feed" aria-selected="true" aria-controls="feed">피드</button>
       <button class="nav-tab" role="tab" data-view="cards" aria-selected="false" aria-controls="view-cards">카드뉴스<em>8</em></button>
-      <button class="nav-tab" role="tab" data-view="calendar" aria-selected="false" aria-controls="view-calendar">캘린더<em id="calBadge">0</em></button>
+      <button class="nav-tab" role="tab" data-view="calendar" aria-selected="false" aria-controls="view-calendar">캘린더<span class="subpill">구독</span><em id="calBadge">0</em></button>
       <button class="nav-tab" role="tab" data-view="pack" aria-selected="false" aria-controls="view-pack">MEETING PACK<span class="subpill">구독</span></button>
       <button class="nav-tab" role="tab" data-view="archive" aria-selected="false" aria-controls="view-archive">아카이브<span class="subpill">구독</span><em id="allBadge">0</em></button>
     </nav>
@@ -538,9 +539,9 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
 
   <section class="calview" id="view-calendar" aria-label="화학안전 규제 캘린더" hidden>
     <div class="c-wrap">
-      <div class="c-eyebrow">Regulatory Calendar · 2026.12 – 2027.06</div>
+      <div class="c-eyebrow">Regulatory Calendar · 2026.12 – 2027.06<span class="subpill-lg">구독 서비스</span></div>
       <h1 class="c-title">화학안전·규제 <em>캘린더</em></h1>
-      <p class="c-sub">화평법·화관법·살생물제·산안법과 해외규제(EU·미국/캐나다·중국·일본·아시아)의 실제 시행일·기한·행사를 <b id="cTotal">0</b>건 모았습니다. 날짜를 누르면 그날 할 일이 나오고, 각 일정은 출처로 이어집니다. 기준일 <b id="cBase"></b>.</p>
+      <p class="c-sub">화평법·화관법·살생물제·산안법과 해외규제(EU·미국/캐나다·중국·일본·아시아)의 실제 시행일·기한·행사를 <b id="cTotal">0</b>건 모았습니다. 날짜를 누르면 그날 할 일이 나오고, 각 일정은 출처로 이어집니다. 기준일 <b id="cBase"></b>.<br><b>규제 캘린더는 구독 서비스</b>입니다 — 타임라인 · 월간 달력 · 분야별 일정 · 캘린더 저장(<b>.ics</b>)까지 한 화면에서 씁니다.</p>
       <div class="c-filters">
         <div class="c-frow" data-group="cat">
           <span class="c-flabel">Category</span>
@@ -607,6 +608,12 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
       <p class="d-note">※ 위 샘플은 <span id="packDate"></span> 데이터 기준이며, 구독 서비스는 제안 단계입니다. 발행 주기(주간·월간)와 전달 방식(메일·QR·공유 링크)을 정해 회신해 주세요.</p>
       <div class="d-sect">CORE SUBSCRIPTION SERVICES · 핵심 구독 서비스</div>
       <div class="d-svcs">
+        <a class="d-svc cal" href="#calendar">
+          <span class="k">REGULATORY CALENDAR</span>
+          <b>규제 캘린더 · 타임라인 · 월간 · .ics</b>
+          <p>국내 4대 법령과 해외 5권역의 시행일·기한·행사를 타임라인과 월간 달력으로. 분야별 일정을 골라 보고, 일정을 눌러 출처 확인과 캘린더 저장(<b>.ics</b>)까지 합니다.</p>
+          <em>캘린더 열기 →</em>
+        </a>
         <a class="d-svc" href="#pack">
           <span class="k">CHERRY MEETING PACK</span>
           <b>주간·월간 회의용 PPT · PDF</b>
@@ -717,7 +724,7 @@ function heroHTML(){
         <button class="btn" id="jumpFirst">다음 이슈 →</button>
       </div>
       <a class="decklink" href="#pack"><b>CHERRY MEETING PACK</b><span>주간·월간 회의용 PPT · PDF</span><em>보기 →</em></a>
-      <p class="hint">위아래로 넘겨 오늘의 규제 동향을 한 장씩 · 상단 「캘린더」에 규제 일정</p>
+      <p class="hint">위아래로 넘겨 오늘의 규제 동향을 한 장씩 · 상단 「캘린더 [구독]」에 규제 일정</p>
     </div>
   </section>`;
 }
@@ -768,7 +775,8 @@ function closeHTML(){
     </div>
     <div class="sign">
       <b><picture><source media="(prefers-color-scheme:light)" srcset="brand/rpc17-mark-light.png"><img class="signmark" src="brand/rpc17-mark-dark.png" alt="RPC17"></picture>RPC1 : Cherry</b> · RPC17 · 화학안전 규제동향 데일리<br>
-      공개 기사를 매일 오전 5시 30분에 수집해 오전 7시 30분에 발행합니다. 정확한 내용은 원문을 확인하세요.<br>
+      공개 기사를 매일 오전 5시 30분에 수집해 <b>최신정보 및 원문 검증</b>(발행일·원문 URL·전문 직접 확인)을 거쳐 오전 7시 30분에 발행합니다. 정확한 내용은 원문을 확인하세요.<br>
+      <b>뉴스레터 · 웹 매거진 · 피드가 같은 데이터로 연결</b>되고, 스마트폰에서는 이 페이지를 홈 화면에 두고 앱처럼 열어 확인할 수 있습니다.<br>
       <a href="https://github.com/Levenspiel17/chem-newsletter" target="_blank" rel="noopener noreferrer">수집 기준·아카이브 보기 ↗</a>
     </div>
   </section>`;
@@ -1359,7 +1367,7 @@ function renderLong(){
   box.innerHTML = `<h3>장기 체크포인트</h3><p class="sub">2027년 하반기 이후로 이어지는 주요 기한 — 미리 캘린더에 표시해 두세요.</p>` +
     lt.map(x => `<div class="c-long-row"><b><em>${esc(x.date.replaceAll('-','.'))}</em>${esc(x.title)}</b><p>${esc(x.note||'')}</p></div>`).join('');
   const note = document.getElementById('cNote');
-  note.innerHTML = `<strong>출처.</strong> 고용노동부·기후에너지환경부·화학물질안전원·국가법령정보센터의 공고와 각 행사 주최 측 공식 안내를 기준으로 ${esc(CAL.updated||TODAY)} 확인했습니다. 법령 시행일은 추후 개정으로 바뀔 수 있으므로 실행 전 원문과 담당 기관 공지를 다시 확인하세요.`;
+  note.innerHTML = `<strong>구독 서비스.</strong> 규제 캘린더는 Cherry 구독 서비스입니다 — 타임라인 · 월간 달력 · 분야별 일정 필터 · 캘린더 저장(.ics)을 제공합니다.<br><strong>출처.</strong> 고용노동부·기후에너지환경부·화학물질안전원·국가법령정보센터의 공고와 각 행사 주최 측 공식 안내를 기준으로 ${esc(CAL.updated||TODAY)} 확인했습니다. 법령 시행일은 추후 개정으로 바뀔 수 있으므로 실행 전 원문과 담당 기관 공지를 다시 확인하세요.`;
 }
 function openEvent(i){
   const ev = Cal[i]; if (!ev) return;

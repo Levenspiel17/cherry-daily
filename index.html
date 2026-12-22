@@ -2191,5 +2191,10 @@ const h0 = location.hash.replace('#', '');
 if (h0) setView(viewFromHash());
 window.addEventListener('hashchange', () => { setView(viewFromHash()); });
 </script>
+<!-- Vercel Web Analytics (free Hobby) -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

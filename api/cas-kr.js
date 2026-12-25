@@ -3,10 +3,14 @@
  * Cherry #cas — 한국 공식 화학물질 OpenAPI 서버사이드 프록시 (Vercel Serverless Function).
  *
  *   GET /api/cas-kr?cas=79-01-6
- *     → { cas, checkedAt, keco, ghs, kosha }
+ *     → { cas, checkedAt, keco, kreachDisclosure, ghs, kosha }
  *
- * - 한국환경공단 화학물질 정보(15149420) · 유독물 GHS 정보(15149423): JSON
+ * - 한국환경공단 화학물질 정보(15149420): JSON
  * - 한국산업안전보건공단 MSDS 조회(15157612): XML
+ * - ① 한국 공식 GHS = K-REACH 정보공개 스냅샷(api/kreach-disclosure.json) —
+ *   화학물질정보처리시스템(kreach.mcee.go.kr) 통합자료실의 「화학물질의 정보공개」
+ *   엑셀(별표 1 유해성심사결과·별표 2 유해성평가결과)에서 뽑은 값(kreachDisclosure).
+ *   한국환경공단 유독물 GHS(15149423)는 업데이트 지연으로 기준에서 제외(2026-12-26).
  *
  * 인증키는 Vercel 프로젝트 환경변수 `DATA_GO_KR_API_KEY` 에서만 읽는다.
  * 키 원문은 코드·응답·로그 어디에도 남기지 않는다.
@@ -15,9 +19,35 @@
 const https = require('https');
 
 const KECO_CHEM_URL = 'https://apis.data.go.kr/B552584/kecoapi/ncissbstn/chemSbstnList'; // 15149420
-const KECO_GHS_URL = 'https://apis.data.go.kr/B552584/kecoapi/ncisghs/ghsList'; // 15149423
 const KOSHA_LIST_URL = 'https://apis.data.go.kr/B552468/msdschem1/getChemList001'; // 15157612
 const UA = 'Cherry-CAS-Serverless/1.0 (+https://rpc1-cherry.vercel.app/)';
+
+/* ── K-REACH 정보공개 스냅샷 (화학물질정보처리시스템 통합자료실 공개 엑셀) ──
+ * chem-newsletter/scripts/build_kreach_disclosure.py 가 최신 [정보공개] 게시글의
+ * 별표 1(유해성심사결과)·별표 2(유해성평가결과) 엑셀에서 CAS별로 뽑아 api/kreach-disclosure.json 에 저장. */
+let KREACH_DISC = null;
+try { KREACH_DISC = require('./kreach-disclosure.json'); } catch (e) { KREACH_DISC = null; }
+
+function kreachDisclosureLookup(cas) {
+  const meta = (KREACH_DISC && KREACH_DISC.meta) || {};
+  const out = {
+    status: 'unavailable',
+    source: meta.source || '',
+    publisher: meta.publisher || '',
+    postedAt: meta.postedAt || '',
+    boardNo: meta.boardNo || '',
+    notice: meta.notice || '',
+    retrieved: meta.retrieved || '',
+    listUrl: meta.listUrl || '',
+    counts: meta.counts || {},
+    items: [],
+  };
+  if (!KREACH_DISC || !KREACH_DISC.entries) return out;
+  const hits = KREACH_DISC.entries[cas] || [];
+  out.status = hits.length ? 'official' : 'missing';
+  out.items = hits.slice(0, 8);
+  return out;
+}
 
 function httpGet(base, params, timeoutMs) {
   return new Promise((resolve) => {
@@ -169,10 +199,12 @@ module.exports = async function handler(req, res) {
     res.status(503).json({ cas, error: 'no-key' });
     return;
   }
-  const [keco, ghs, kosha] = await Promise.all([
+  const [keco, kosha] = await Promise.all([
     kecoCall(key, KECO_CHEM_URL, cas),
-    kecoCall(key, KECO_GHS_URL, cas),
     koshaCall(key, cas),
   ]);
-  res.status(200).json({ cas, checkedAt: kstNow(), keco, ghs, kosha });
+  // ① 한국 공식 GHS: 15149423(유독물 GHS)은 기준에서 제외 → K-REACH 정보공개 스냅샷으로 교체
+  const kreachDisclosure = kreachDisclosureLookup(cas);
+  const ghs = { ok: false, excluded: true, error: 'excluded-15149423', items: [] };
+  res.status(200).json({ cas, checkedAt: kstNow(), keco, kreachDisclosure, ghs, kosha });
 };

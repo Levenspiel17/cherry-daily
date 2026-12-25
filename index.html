@@ -2557,7 +2557,7 @@ function casSummaryTable(o){
       ${g2.sbstnNmKor ? `<div class="cas-ghs-nm"><b>${esc(g2.sbstnNmKor)}</b>${g2.sbstnNmEng ? ' · ' + esc(g2.sbstnNmEng) : ''}${un ? ' · UN ' + esc(un) : ''}</div>` : ''}
       ${hchips ? `<div class="cas-krchips">${hchips}</div>` : ''}
       ${hl.length ? `<details class="cas-more cas-krdet"><summary>한국 공식 유해성 분류 전체 보기 (${hl.length}건)</summary><ul class="cas-krlist">${hdet}</ul></details>` : ''}
-      <span class="cas-ksrc">출처: 한국환경공단 유독물 GHS 정보(15149423) · K-REACH(화관법) · 실시간 조회</span>`;
+      <span class="cas-ksrc">출처: <a href="https://www.data.go.kr/data/15149423/openapi.do" target="_blank" rel="noopener" style="color:var(--accent)">한국환경공단 유독물 GHS 정보(15149423) ↗</a> · K-REACH(화관법) · 실시간 조회</span>`;
     krGhsBadge = ok;
   } else if (bghs && bghs.ok) {
     krGhsBody = '<p class="cas-ghs-wait">한국환경공단 유독물 GHS 정보(15149423)에서 이 CAS를 찾지 못했습니다(미등재 또는 CAS 표기 차이).</p>';
@@ -2594,7 +2594,7 @@ function casSummaryTable(o){
         ${clsChips ? `<div class="cas-ghs-lbl">분류 (Classification)</div><div class="cas-krchips">${clsChips}</div>` : ''}
         ${hChips ? `<div class="cas-ghs-lbl">H 코드 (Hazard statement)</div><div class="cas-krchips">${hChips}</div>` : ''}
         ${extras.length ? `<details class="cas-more cas-krdet"><summary>보충 문구·농도한계·Notes 보기 (${extras.length}건)</summary><ul class="cas-krlist">${extras.join('')}</ul></details>` : ''}
-        <span class="cas-ksrc">출처: EU CLP 통합본 CELEX ${esc(ax.celex || '')} Annex VI Part 3 (조화분류) · EU 출판청 CELLAR${ax.retrieved ? ' · 스냅샷 ' + esc(ax.retrieved) : ''}${ax.matchedBy === 'index' ? ' · CLP Index로 매칭' : ''}</span>`;
+        <span class="cas-ksrc">출처: <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02008R1272-20260701" target="_blank" rel="noopener" style="color:var(--accent)">EU CLP 통합본 CELEX ${esc(ax.celex || '')} ↗</a> Annex VI Part 3 (조화분류) · EU 출판청 CELLAR${ax.retrieved ? ' · 스냅샷 ' + esc(ax.retrieved) : ''}${ax.matchedBy === 'index' ? ' · CLP Index로 매칭' : ''}</span>`;
       euClpBadge = '<span class="cas-st ok">공식 · Annex VI</span>';
     } else if (ax.status === 'unavailable') {
       euClpBody = '<p class="cas-ghs-wait">EU CLP Annex VI 조화분류 스냅샷을 불러오지 못했습니다.</p>';

@@ -742,6 +742,7 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
 .cas-st.na{color:var(--muted);background:var(--bg-2)}
 .cas-reqbtn{width:100%;justify-content:center;min-height:44px;font-size:13px;margin-top:10px}
 .cas-reqnote{font-size:10.5px;line-height:1.55;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+.cas-askbox{display:block;width:100%;margin:6px 0 0;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--ink-soft);font:inherit;font-size:11.5px;line-height:1.5;padding:8px 9px;resize:none;-webkit-user-select:text;user-select:text}
 .cas-disclaim{margin:18px 0 0;padding:12px 13px;border:1px dashed var(--line-2);border-radius:12px;font-size:12px;line-height:1.65;color:var(--muted)}
 .cas-disclaim b{color:var(--ink-soft)}
 .cas-loading{display:flex;align-items:center;gap:10px;padding:22px 4px;color:var(--muted);font-size:13.5px;font-weight:700}
@@ -2319,6 +2320,7 @@ function casSummaryTable(o){
       <button class="cas-btn primary cas-reqbtn" type="button" data-casask="${esc(o.cas)}" data-casaskname="${esc(casShortName(o))}">📋 피클에게 이 CAS 실시간 전세계 규제표 요청</button>
       <a class="cas-btn" id="casPromptLink" href="${esc(promptHref)}"${window.__casInApp ? '' : ' style="display:none"'}>💬 채팅으로 바로 보내기 (피클 앱)</a>
     </div>
+    ${window.__casInApp ? `<p class="cas-reqnote" style="margin-top:10px"><b>피클 앱에서는 위 💬 버튼</b>으로 요청 문구를 바로 보내거나, 아래 문구를 길게 눌러 복사해 채팅에 보낼 수 있어요.</p><textarea class="cas-askbox" readonly rows="3" aria-label="피클에게 보낼 요청 문구">${esc(casAskText(o.cas, casShortName(o)))}</textarea>` : ''}
     <p class="cas-reqnote">국가별 행의 <b>‘실시간 연동 대기’</b>는 아직 공개 API와 자동 연동되지 않아 이 화면이 대신 판정하지 않는 항목이라는 뜻입니다(‘해당 없음’이 아님). 공식 링크에서 원문을 확인하거나, 위 버튼으로 요청 문구를 복사해 채팅에 보내면 피클이 공식 원문을 실시간으로 조회해 표로 정리해 드립니다.</p>
   </div>`;
 }
@@ -2415,7 +2417,10 @@ CAS_RESULT.addEventListener('click', e => {
   if (ask) {
     const cas = ask.dataset.casask || '';
     const txt = casAskText(cas, ask.dataset.casaskname || '');
-    copyText(txt).then(() => showToast('요청 문구를 복사했어요 — 채팅에 붙여넣어 보내면 피클이 실시간으로 확인해 드려요')).catch(() => showToast('복사에 실패했어요 — CAS 번호 ' + cas + '를 피클에게 보내 주세요'));
+    copyText(txt).then(() => showToast('요청 문구를 복사했어요 — 채팅에 붙여넣어 보내면 피클이 실시간으로 확인해 드려요')).catch(() => {
+      const pl = document.getElementById('casPromptLink'); if (pl) pl.style.display = '';
+      showToast('복사가 안 되면 아래 💬 채팅으로 바로 보내기를 눌러 주세요');
+    });
     return;
   }
   const b = e.target.closest('[data-cascopy]'); if (!b) return;

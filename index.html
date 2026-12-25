@@ -726,6 +726,22 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
 .cas-db .cas-acts{margin-top:0}
 .cas-tag{display:inline-block;margin-top:7px;margin-right:5px;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;border:1px solid var(--line-2);color:var(--muted);background:var(--bg-2)}
 .cas-tag.auto{border-color:color-mix(in srgb,#7ED957 55%,transparent);color:#BEF264;background:color-mix(in srgb,#7ED957 12%,transparent)}
+.cas-tbl{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0 0;font-size:12px;line-height:1.45}
+.cas-tbl th,.cas-tbl td{text-align:left;vertical-align:top;padding:8px 5px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.cas-tbl thead th{border-top:0;padding:0 5px 6px;font-family:var(--cond);font-size:10px;letter-spacing:.12em;color:var(--faint);font-weight:700}
+.cas-tbl tbody th{font-size:11.5px;font-weight:900;color:var(--ink);letter-spacing:-.01em}
+.cas-tbl tbody th .fl{display:block;font-size:16px;line-height:1.15;margin-bottom:2px}
+.cas-tbl tbody th .sub{display:block;font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:0;margin-top:1px}
+.cas-tbl td .v{display:block;font-size:11.5px;color:var(--ink-soft)}
+.cas-tbl td .v b{color:var(--ink)}
+.cas-tbl td .lk{display:inline-flex;align-items:center;min-height:30px;margin-top:1px;font-size:11px;font-weight:800;color:var(--accent);text-decoration:none;line-height:1.3}
+.cas-tbl td .lk:active{opacity:.7}
+.cas-st{display:inline-block;font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 6px;border:1px solid var(--line-2);line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+.cas-st.ok{border-color:color-mix(in srgb,#7ED957 55%,transparent);color:#BEF264;background:color-mix(in srgb,#7ED957 12%,transparent)}
+.cas-st.wait{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 50%,transparent);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.cas-st.na{color:var(--muted);background:var(--bg-2)}
+.cas-reqbtn{width:100%;justify-content:center;min-height:44px;font-size:13px;margin-top:10px}
+.cas-reqnote{font-size:10.5px;line-height:1.55;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
 .cas-disclaim{margin:18px 0 0;padding:12px 13px;border:1px dashed var(--line-2);border-radius:12px;font-size:12px;line-height:1.65;color:var(--muted)}
 .cas-disclaim b{color:var(--ink-soft)}
 .cas-loading{display:flex;align-items:center;gap:10px;padding:22px 4px;color:var(--muted);font-size:13.5px;font-weight:700}
@@ -734,6 +750,7 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
 @media (prefers-reduced-motion:reduce){.cas-spin{animation:none}}
 @media (prefers-color-scheme:light){
   .cas-tag.auto{color:#2E7D32;background:rgba(126,217,87,.22);border-color:rgba(46,125,50,.4)}
+  .cas-st.ok{color:#1B5E20;background:rgba(126,217,87,.25);border-color:rgba(27,94,32,.45)}
   .cas-signal.danger{color:#B3123A}
   .cas-signal.warning{color:#8A5A00}
   .nav-tab .newpill{color:#0B0407}
@@ -876,7 +893,7 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
     <div class="a-wrap">
       <div class="a-eyebrow"><picture><source media="(prefers-color-scheme:light)" srcset="brand/rpc17-logo-compact-light.png"><img class="eyebrowlogo" src="brand/rpc17-logo-compact-dark.png" alt="RPC17"></picture>RPC1 : Cherry — CAS SEARCH<span class="subpill-lg free">무료</span></div>
       <h1 class="a-title">화학물질 <em>전세계 규제 검색</em></h1>
-      <p class="a-lead">CAS No. 하나로 <b>물질 기본정보·GHS 분류</b>(PubChem 공개 API 실시간 조회), <b>Cherry에 쌓인 관련 기사</b>, <b>각국 공식 규제 DB 바로가기</b>를 한 화면에 모아 보여 줍니다. 숫자만 넣어도(<b>79016</b>) CAS 형식으로 자동 정리하고, 체크섬까지 검증합니다.</p>
+      <p class="a-lead">어떤 CAS No.든 넣으면 <b>물질 기본정보·GHS 분류</b>(PubChem 공개 API 실시간 조회), <b>Cherry에 쌓인 관련 기사</b>, 그리고 <b>한눈에 보는 전세계 규제 요약 표</b>(한국 K-REACH 화평법·화관법 · 산안법 KOSHA MSDS · EU · 미국 · 일본 · 중국 행과 공식 원문 딥링크)를 한 화면에 보여 줍니다. 숫자만 넣어도(<b>79016</b>) CAS 형식으로 자동 정리하고, 체크섬까지 검증합니다.</p>
 
       <div class="cas-searchrow">
         <div class="a-search">
@@ -887,15 +904,18 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
         <button id="casGo" class="cas-go" type="button">조회</button>
       </div>
       <p class="cas-msg" id="casMsg" role="status" aria-live="polite"></p>
-      <div class="cas-examples" id="casExamples" role="group" aria-label="대표 물질 예시">
+      <div class="cas-examples" id="casExamples" role="group" aria-label="자주 찾는 물질 예시">
         <span class="lbl">EXAMPLES</span>
-        <button class="cas-ex" type="button" data-cas="50-00-0"><b>50-00-0</b> 포름알데히드</button>
         <button class="cas-ex" type="button" data-cas="79-01-6"><b>79-01-6</b> 트리클로로에틸렌(TCE)</button>
+        <button class="cas-ex" type="button" data-cas="50-00-0"><b>50-00-0</b> 포름알데히드</button>
         <button class="cas-ex" type="button" data-cas="71-43-2"><b>71-43-2</b> 벤젠</button>
         <button class="cas-ex" type="button" data-cas="1330-20-7"><b>1330-20-7</b> 자일렌</button>
+        <button class="cas-ex" type="button" data-cas="108-88-3"><b>108-88-3</b> 톨루엔</button>
+        <button class="cas-ex" type="button" data-cas="67-56-1"><b>67-56-1</b> 메탄올</button>
+        <button class="cas-ex" type="button" data-cas="75-09-2"><b>75-09-2</b> 디클로로메탄</button>
       </div>
       <div id="casResult" aria-live="polite"></div>
-      <p class="cas-disclaim"><b>공개 정보 및 공식 DB 연결용 참고 화면입니다. 실제 규제 해당 여부는 각 기관 원문·최신 고시를 반드시 확인하세요.</b> 이 화면은 규제 해당 여부를 판정하지 않으며, PubChem 조회 결과와 Cherry 내부 기사 매칭, 공식 DB 링크만 보여 줍니다.</p>
+      <p class="cas-disclaim"><b>공개 API 실시간 조회 결과와 공식 DB 연결을 보여 주는 참고 화면이며, 규제 해당 여부를 판정하지 않습니다.</b> 요약 표의 <b>‘실시간 연동 대기’</b>는 아직 공개 API와 자동 연동되지 않은 항목이라는 뜻으로, ‘해당 없음’을 의미하지 않습니다. 실제 규제 해당 여부는 각 기관 공식 원문·최신 고시를 반드시 확인하세요.</p>
     </div>
   </section>
 
@@ -2076,10 +2096,11 @@ function casDbCards(cas, cid){
   const b64 = encodeURIComponent(casB64(cas));
   const cards = [
     {
-      flag: '🇰🇷', name: '한국 · NCIS · 안전보건공단 MSDS', sub: '국립환경과학원 NCIS / 한국산업안전보건공단',
-      desc: '화평법·화관법 유해화학물질·기존화학물질(KECL)·사고대비물질 지정 여부와 국내 MSDS를 확인합니다. NCIS는 <b>화학물질 통합검색</b>에 CAS 번호를 붙여넣으세요.',
+      flag: '🇰🇷', name: '한국 · 화학물질정보처리시스템 (K-REACH) · KOSHA MSDS', sub: '환경부 화학물질정보처리시스템 kreach.me.go.kr / 한국산업안전보건공단',
+      desc: '화평법·화관법에 따른 <b>기존화학물질(KECL)·인체/생태 유해성·사고대비·제한·금지·허가·중점관리물질</b> 지정 여부를 <b>화학물질정보처리시스템(K-REACH)</b>에서 확인합니다. 산안법 관리대상유해물질·작업환경측정·특수건강진단·노출기준은 KOSHA MSDS에서 확인합니다. <b>kreach.me.go.kr은 현재 SSL 인증서가 만료되어</b> 브라우저에 ‘연결이 비공개가 아님’ 경고가 뜰 수 있습니다 — ‘고급 → 계속’을 선택하면 정상 조회됩니다.',
       links: [
-        { label: 'NCIS 열기 ↗', href: 'https://ncis.nier.go.kr/main.do', note: '검색창에 CAS 붙여넣기' },
+        { label: '화학물질정보처리시스템 K-REACH 검색결과 ↗', href: 'https://kreach.me.go.kr/repwrt/mttr/kr/mttrList.do?searchCasnoKeyword=' + enc, auto: true, note: 'CAS 자동 검색' },
+        { label: '화학물질정보처리시스템 홈 ↗', href: 'https://kreach.me.go.kr/repwrt/index.do', note: 'K-REACH 홈' },
         { label: 'KOSHA MSDS 검색결과 ↗', href: 'https://msds.kosha.or.kr/MSDSInfo/kcic/msdssearchAll.do?searchCondition=cas_no&searchKeyword=' + enc, auto: true, note: 'CAS 자동 검색' },
       ],
     },
@@ -2232,8 +2253,112 @@ function casArchiveCard(o){
     ${inner}
   </div>`;
 }
+const CAS_PROMPT_TEXT = 'Cherry 규제검색 미니앱에서 방금 조회한 CAS의 실시간 전세계 규제표를 공식 원문(K-REACH 화학물질정보처리시스템·산안법 KOSHA MSDS·EU ECHA REACH/CLP·미국 EPA TSCA·일본 NITE-CHRIP·중국 IECSC/MEE)에서 확인해 한눈에 표로 정리해 줘. 마지막 조회 CAS는 미니앱 저장값 cherry_cas_last에 있어.';
+function casShortName(o){
+  const p = o.prop || {};
+  const ko = (CAS_KO[o.cas] || [])[0] || '';
+  return ko || p.Title || '';
+}
+function casAskText(cas, nm){
+  return `Cherry 규제검색: CAS ${cas}${nm ? ' (' + nm + ')' : ''}의 실시간 전세계 규제표를 공식 원문(K-REACH 화학물질정보처리시스템·산안법 KOSHA MSDS·EU ECHA REACH/CLP·미국 EPA TSCA·일본 NITE-CHRIP·중국 IECSC/MEE)으로 확인해서 한눈에 표로 정리해 줘.`;
+}
+function casSummaryTable(o){
+  const p = o.prop || {};
+  const ko = (CAS_KO[o.cas] || [])[0] || '';
+  const nm = [ko, p.Title].filter(Boolean).join(' · ') || '—';
+  const enc = encodeURIComponent(o.cas);
+  const b64 = encodeURIComponent(casB64(o.cas));
+  const kreachUrl = 'https://kreach.me.go.kr/repwrt/mttr/kr/mttrList.do?searchCasnoKeyword=' + enc;
+  const koshaUrl = 'https://msds.kosha.or.kr/MSDSInfo/kcic/msdssearchAll.do?searchCondition=cas_no&searchKeyword=' + enc;
+  const niteUrl = 'https://www.chem-info.nite.go.jp/chem/chrip/chrip_search/srhChripIdLst?_e_trans=&shMd=0&txNumSh=' + b64 + '&ltNumTp=1&bcPtn=5';
+  const g = o.ghs;
+  const ghsHas = !!(g && ((g.signals || []).length || (g.pictos || []).length || (g.h || []).length));
+  let ghsTxt = '';
+  if (ghsHas) {
+    const sig = (g.signals || []).length ? g.signals.map(s => /danger/i.test(s) ? '위험(Danger)' : (/warning/i.test(s) ? '경고(Warning)' : s)).join(' · ') : '';
+    ghsTxt = [sig, (g.pictos || []).length ? '픽토그램 ' + g.pictos.length + '개' : '', (g.h || []).length ? 'H문구 ' + g.h.length + '개' : ''].filter(Boolean).join(' · ');
+  }
+  const m = (o.matches || []).length;
+  const ok = '<span class="cas-st ok">실시간 조회</span>';
+  const wait = '<span class="cas-st wait">실시간 연동 대기</span>';
+  const na = '<span class="cas-st na">자료 없음</span>';
+  let r1v, r1s;
+  if (o.prop) {
+    r1v = `<b>${esc(nm)}</b>${p.MolecularFormula ? ' · ' + esc(p.MolecularFormula) : ''}${p.MolecularWeight ? ' · MW ' + esc(p.MolecularWeight) : ''}`;
+    r1s = ok;
+  } else if (o.err) { r1v = 'PubChem 조회 실패 — 아래 안내와 공식 DB 링크를 확인하세요'; r1s = '<span class="cas-st na">조회 실패</span>'; }
+  else if (!o.cid) { r1v = 'PubChem 미등재 — 공식 DB에서 직접 확인하세요'; r1s = '<span class="cas-st na">미등재</span>'; }
+  else { r1v = esc(nm); r1s = na; }
+  let r2v, r2s;
+  if (!o.cid) { r2v = 'PubChem 물질 정보가 없어 GHS 분류를 불러오지 못했습니다'; r2s = na; }
+  else if (ghsHas) { r2v = esc(ghsTxt); r2s = ok; }
+  else { r2v = 'PubChem에 GHS Classification 정보가 등록되어 있지 않습니다'; r2s = na; }
+  const firstRows = [
+    ['🧪', '물질 기본정보', 'PubChem 실시간', r1v, r1s],
+    ['⚠️', 'GHS 분류', 'PubChem PUG View', r2v, r2s],
+    ['🍒', 'Cherry 기사 매칭', '아카이브+오늘의 뉴스', `아카이브·오늘의 뉴스에서 <b>${m}건</b> 매칭`, '<span class="cas-st ok">실시간 매칭</span>'],
+  ].map(r => `<tr><th scope="row"><span class="fl" aria-hidden="true">${r[0]}</span><b>${esc(r[1])}</b><span class="sub">${esc(r[2])}</span></th><td><span class="v">${r[3]}</span></td><td>${r[4]}</td></tr>`).join('');
+  const countries = [
+    { fl: '🇰🇷', nm: '한국 · K-REACH', sub: '화평법·화관법', v: '기존화학물질·인체/생태 유해성·사고대비·제한·금지·허가·중점관리물질 지정 여부', lk: kreachUrl, lt: '화학물질정보처리시스템에서 보기 ↗' },
+    { fl: '🇰🇷', nm: '한국 · 산안법 MSDS', sub: 'KOSHA', v: '관리대상유해물질·작업환경측정·특수건강진단·특별관리물질·노출기준', lk: koshaUrl, lt: 'KOSHA MSDS 검색결과 ↗' },
+    { fl: '🇪🇺', nm: 'EU · REACH / CLP', sub: 'ECHA', v: 'SVHC 후보목록·Annex XIV 허가·Annex XVII 제한·CLP 조화분류', lk: 'https://echa.europa.eu/information-on-chemicals', lt: 'ECHA 물질검색 ↗' },
+    { fl: '🇺🇸', nm: '미국 · EPA TSCA', sub: 'TSCA', v: 'TSCA 위험평가·위험관리 규제 상태', lk: 'https://comptox.epa.gov/dashboard/chemical/search-results?search=' + enc, lt: 'EPA CompTox 검색결과 ↗' },
+    { fl: '🇯🇵', nm: '일본 · NITE-CHRIP', sub: '화심법·안위법', v: '화심법(化審法) 특정화학물질·안위법(安衛法) 특화물/유기용제·PRTR 지정', lk: niteUrl, lt: 'NITE-CHRIP 검색결과 ↗' },
+    { fl: '🇨🇳', nm: '중국 · IECSC', sub: 'MEE', v: 'IECSC 기존화학물질 등재·위험화학품 목록(2015)', lk: 'https://www.mee.gov.cn/', lt: '중국 생태환경부(MEE) ↗' },
+  ];
+  const cRows = countries.map(c => `<tr><th scope="row"><span class="fl" aria-hidden="true">${c.fl}</span><b>${esc(c.nm)}</b><span class="sub">${esc(c.sub)}</span></th><td><span class="v">${esc(c.v)}</span><a class="lk" href="${esc(c.lk)}" target="_blank" rel="noopener">${esc(c.lt)}</a></td><td>${wait}</td></tr>`).join('');
+  const promptHref = 'prompt:' + CAS_PROMPT_TEXT;
+  return `<div class="cas-card cas-summary">
+    <div class="cas-k">한눈에 보는 규제·물질 요약 표 · CAS ${esc(o.cas)} <span class="n">실시간 PubChem + 공식 DB 딥링크</span></div>
+    <table class="cas-tbl">
+      <colgroup><col style="width:27%"><col style="width:49%"><col style="width:24%"></colgroup>
+      <thead><tr><th scope="col">구분</th><th scope="col">한눈에 보기</th><th scope="col">상태</th></tr></thead>
+      <tbody>${firstRows}${cRows}</tbody>
+    </table>
+    <div class="cas-acts">
+      <button class="cas-btn primary cas-reqbtn" type="button" data-casask="${esc(o.cas)}" data-casaskname="${esc(casShortName(o))}">📋 피클에게 이 CAS 실시간 전세계 규제표 요청</button>
+      <a class="cas-btn" id="casPromptLink" href="${esc(promptHref)}"${window.__casInApp ? '' : ' style="display:none"'}>💬 채팅으로 바로 보내기 (피클 앱)</a>
+    </div>
+    <p class="cas-reqnote">국가별 행의 <b>‘실시간 연동 대기’</b>는 아직 공개 API와 자동 연동되지 않아 이 화면이 대신 판정하지 않는 항목이라는 뜻입니다(‘해당 없음’이 아님). 공식 링크에서 원문을 확인하거나, 위 버튼으로 요청 문구를 복사해 채팅에 보내면 피클이 공식 원문을 실시간으로 조회해 표로 정리해 드립니다.</p>
+  </div>`;
+}
+async function casLoadFromPubchem(cas, o){
+  const propUrl = nm => `${PUBCHEM}/rest/pug/compound/name/${encodeURIComponent(nm)}/property/Title,IUPACName,MolecularFormula,MolecularWeight,ConnectivitySMILES/JSON`;
+  let res = await casFetch(propUrl(cas));
+  let viaPrefix = false;
+  if (res.status === 404) { res = await casFetch(propUrl('CAS-' + cas)); viaPrefix = true; }
+  if (res.status === 404 || res.status === 400) return;
+  if (!res.ok) throw new Error('PubChem 응답 ' + res.status);
+  const pj = await casJson(res);
+  const prop = pj && pj.PropertyTable && pj.PropertyTable.Properties && pj.PropertyTable.Properties[0];
+  if (!prop || !prop.CID) return;
+  o.cid = prop.CID; o.prop = prop; o.viaPrefix = viaPrefix;
+  const both = await Promise.allSettled([
+    casFetch(`${PUBCHEM}/rest/pug/compound/cid/${prop.CID}/synonyms/JSON`),
+    casFetch(`${PUBCHEM}/rest/pug_view/data/compound/${prop.CID}/JSON?heading=GHS+Classification`),
+  ]);
+  const synRes = both[0], ghsRes = both[1];
+  let syns = [];
+  if (synRes.status === 'fulfilled' && synRes.value.ok) {
+    const sj = await casJson(synRes.value);
+    const info = (((sj || {}).InformationList || {}).Information || [{}])[0] || {};
+    syns = info.Synonym || [];
+  }
+  if (ghsRes.status === 'fulfilled' && ghsRes.value.ok) {
+    o.ghs = casGhsParse(await casJson(ghsRes.value));
+  }
+  o.syns = syns;
+}
+async function casLoadFromBackend(cas, o){
+  const r = await casFetch('api/pubchem?cas=' + encodeURIComponent(cas), 9500);
+  if (!r.ok) throw new Error('backend ' + r.status);
+  const bj = await r.json();
+  if (!bj || bj.error) throw new Error((bj && bj.error) || 'backend-error');
+  window.__casInApp = true;
+  o.cid = bj.cid || null; o.prop = bj.prop || null; o.syns = bj.syns || []; o.ghs = bj.ghs || null; o.viaPrefix = !!bj.viaPrefix;
+}
 function casRenderAll(o){
-  let html = '';
+  let html = casSummaryTable(o);
   if (o.err) {
     html += `<div class="cas-card"><div class="cas-k">PUBCHEM 조회 실패</div><p class="cas-note">${esc(o.err)} 잠시 후 다시 시도하거나, 아래 공식 DB에서 직접 확인하세요.</p><div class="cas-acts"><a class="cas-btn primary" href="${PUBCHEM}/#query=${encodeURIComponent(o.cas)}" target="_blank" rel="noopener">PubChem 웹에서 검색 ↗</a><button class="cas-btn" type="button" data-cascopy="${esc(o.cas)}">⧉ CAS 번호 복사</button></div></div>`;
   } else if (!o.cid) {
@@ -2253,51 +2378,28 @@ async function casLookup(raw){
   CAS_INPUT.value = cas;
   CAS_CLEAR.hidden = false;
   casSetMsg('', '');
+  try { localStorage.setItem('cherry_cas_last', JSON.stringify({ cas, at: new Date().toISOString() })); } catch (e) {}
   const seq = ++casSeq;
   CAS_RESULT.innerHTML = `<div class="cas-loading"><span class="cas-spin" aria-hidden="true"></span><span>PubChem에서 <b style="color:var(--ink)">${esc(cas)}</b> 물질 정보를 조회하는 중…</span></div>`;
-  const propUrl = nm => `${PUBCHEM}/rest/pug/compound/name/${encodeURIComponent(nm)}/property/Title,IUPACName,MolecularFormula,MolecularWeight,ConnectivitySMILES/JSON`;
   const o = { cas, terms: casTerms(cas, null, null) };
   try {
-    let res = await casFetch(propUrl(cas));
-    let viaPrefix = false;
-    if (res.status === 404) { res = await casFetch(propUrl('CAS-' + cas)); viaPrefix = true; }
-    if (seq !== casSeq) return;
-    if (res.status === 404 || res.status === 400) {
+    await casLoadFromPubchem(cas, o);
+  } catch (e1) {
+    try {
+      await casLoadFromBackend(cas, o);
+    } catch (e2) {
+      if (seq !== casSeq) return;
+      o.err = (e1 && e1.name === 'AbortError') ? 'PubChem 응답 시간이 초과되었습니다.' : 'PubChem 실시간 조회에 실패했습니다(오프라인·네트워크 차단 또는 일시 오류).';
+      o.terms = casTerms(cas, null, null);
       o.matches = casMatches(o.terms);
       casRenderAll(o);
       return;
     }
-    if (!res.ok) throw new Error('PubChem 응답 ' + res.status);
-    const pj = await casJson(res);
-    const prop = pj && pj.PropertyTable && pj.PropertyTable.Properties && pj.PropertyTable.Properties[0];
-    if (!prop || !prop.CID) { o.matches = casMatches(o.terms); casRenderAll(o); return; }
-    o.cid = prop.CID; o.prop = prop; o.viaPrefix = viaPrefix;
-    const both = await Promise.allSettled([
-      casFetch(`${PUBCHEM}/rest/pug/compound/cid/${prop.CID}/synonyms/JSON`),
-      casFetch(`${PUBCHEM}/rest/pug_view/data/compound/${prop.CID}/JSON?heading=GHS+Classification`),
-    ]);
-    if (seq !== casSeq) return;
-    const synRes = both[0], ghsRes = both[1];
-    let syns = [];
-    if (synRes.status === 'fulfilled' && synRes.value.ok) {
-      const sj = await casJson(synRes.value);
-      const info = (((sj || {}).InformationList || {}).Information || [{}])[0] || {};
-      syns = info.Synonym || [];
-    }
-    if (ghsRes.status === 'fulfilled' && ghsRes.value.ok) {
-      o.ghs = casGhsParse(await casJson(ghsRes.value));
-    }
-    o.syns = syns;
-    o.terms = casTerms(cas, prop, syns);
-    o.matches = casMatches(o.terms);
-    casRenderAll(o);
-  } catch (e) {
-    if (seq !== casSeq) return;
-    o.err = (e && e.name === 'AbortError') ? 'PubChem 응답 시간이 초과되었습니다.' : 'PubChem 조회 중 오류가 발생했습니다.';
-    o.terms = casTerms(cas, null, null);
-    o.matches = casMatches(o.terms);
-    casRenderAll(o);
   }
+  if (seq !== casSeq) return;
+  if (o.cid && o.prop) o.terms = casTerms(cas, o.prop, o.syns || []);
+  o.matches = casMatches(o.terms);
+  casRenderAll(o);
 }
 document.getElementById('casGo').addEventListener('click', () => casLookup(CAS_INPUT.value));
 CAS_INPUT.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); casLookup(CAS_INPUT.value); } });
@@ -2309,6 +2411,13 @@ document.getElementById('casExamples').addEventListener('click', e => {
   CASVIEW.scrollTop = 0;
 });
 CAS_RESULT.addEventListener('click', e => {
+  const ask = e.target.closest('[data-casask]');
+  if (ask) {
+    const cas = ask.dataset.casask || '';
+    const txt = casAskText(cas, ask.dataset.casaskname || '');
+    copyText(txt).then(() => showToast('요청 문구를 복사했어요 — 채팅에 붙여넣어 보내면 피클이 실시간으로 확인해 드려요')).catch(() => showToast('복사에 실패했어요 — CAS 번호 ' + cas + '를 피클에게 보내 주세요'));
+    return;
+  }
   const b = e.target.closest('[data-cascopy]'); if (!b) return;
   const v = b.dataset.cascopy || '';
   copyText(v).then(() => showToast('CAS 번호 ' + v + ' 복사 완료')).catch(() => showToast('복사에 실패했어요 — 번호를 길게 눌러 복사해 주세요'));

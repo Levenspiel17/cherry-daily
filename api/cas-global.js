@@ -16,6 +16,9 @@
  *
  * - ECHA(echa.europa.eu / chem.echa.europa.eu) 직접 호출은 Azure WAF 403 으로 차단되어,
  *   EU 정보는 ECHA 목록을 NITE-CHRIP이 수록한 값을 그대로 사용한다(출처를 화면에 명시).
+ * - EU CLP 조화분류(Annex VI) 세부값(신호어·그림문자·H코드)은 EU 출판청 CELLAR의 CLP 통합본
+ *   (CELEX 02008R1272-20260701) Annex VI Part 3 표를 빌드 타임에 추출한
+ *   api/eu-clp-annex6.json (4,419개 항목)을 조회해 eu.annexVI 로 돌려준다 — 공식 EU 법령 원문.
  * - 데이터를 지어내지 않는다: 소스가 응답하지 못하면 그 국가는 status 'wait'(실시간 연동 대기).
  * - 어떤 키도 사용/저장/노출하지 않는다.
  */
@@ -27,6 +30,60 @@ const NITE_HOST = 'https://www.chem-info.nite.go.jp';
 const NITE_SEARCH = NITE_HOST + '/chem/chrip/chrip_search/srhChripIdLst';
 const NITE_PAGE = NITE_HOST + '/chem/chrip/chrip_search/cmpInfDsp';
 const SRS_BASE = 'https://cdxapps.epa.gov/oms-substance-registry-services/rest-api/substance/cas/';
+
+/* ── EU CLP Annex VI 조화분류 (EU 공식 통합본 스냅샷) ─────────
+ * chem-newsletter/scripts/build_eu_clp_annex6.py 가 CELLAR(CLP 통합본 CELEX 02008R1272-20260701)
+ * Annex VI Part 3 표에서 기계 추출한 api/eu-clp-annex6.json 을 조회한다. */
+let ANNEX6 = null;
+try { ANNEX6 = require('./eu-clp-annex6.json'); } catch (e) { ANNEX6 = null; }
+const ANNEX6_BY_CAS = new Map();
+const ANNEX6_BY_IDX = new Map();
+if (ANNEX6 && Array.isArray(ANNEX6.entries)) {
+  for (let i = 0; i < ANNEX6.entries.length; i++) {
+    const e = ANNEX6.entries[i];
+    if (!e || !e.i) continue;
+    ANNEX6_BY_IDX.set(e.i, e);
+    const m = String(e.c || '').match(/\d{2,7}-\d{2}-\d/g) || [];
+    for (let k = 0; k < m.length; k++) {
+      if (!ANNEX6_BY_CAS.has(m[k])) ANNEX6_BY_CAS.set(m[k], []);
+      const arr = ANNEX6_BY_CAS.get(m[k]);
+      if (arr.indexOf(e) === -1) arr.push(e);
+    }
+  }
+}
+
+function annex6Item(e) {
+  const o = {
+    index: e.i, name: e.n || '', ec: e.e || '', cas: e.c || '',
+    cls: e.cl || [], h: e.h || [], pictos: e.p || [], signal: e.s || '',
+  };
+  if (e.lh) o.labelH = e.lh;
+  if (e.sup) o.sup = e.sup;
+  if (e.scl) o.scl = e.scl.slice(0, 8).map((x) => (String(x).length > 160 ? String(x).slice(0, 159) + '…' : String(x)));
+  if (e.nt) o.notes = e.nt;
+  return o;
+}
+
+function lookupAnnex6(cas, clpList) {
+  const meta = (ANNEX6 && ANNEX6.meta) || {};
+  const out = {
+    status: 'missing', matchedBy: '',
+    source: meta.source || 'EU Publications Office CELLAR · EUR-Lex 통합본',
+    celex: meta.celex || '', retrieved: meta.retrieved || '', entries: meta.entries || 0,
+    items: [],
+  };
+  if (!ANNEX6) { out.status = 'unavailable'; return out; }
+  const hits = (ANNEX6_BY_CAS.get(cas) || []).slice();
+  let by = hits.length ? 'cas' : '';
+  if (!hits.length && Array.isArray(clpList)) {
+    for (let i = 0; i < clpList.length; i++) {
+      const idx = clpList[i] && clpList[i].index;
+      if (idx && ANNEX6_BY_IDX.has(idx)) { hits.push(ANNEX6_BY_IDX.get(idx)); by = 'index'; }
+    }
+  }
+  if (hits.length) { out.status = 'official'; out.matchedBy = by; out.items = hits.slice(0, 3).map(annex6Item); }
+  return out;
+}
 
 /* ── HTTP ─────────────────────────────────────────────── */
 function requestOnce(urlStr, timeoutMs) {
@@ -440,6 +497,8 @@ function buildResponse(cas, nite, srs, opts) {
   } else if (nite && nite.ok) {
     eu.status = 'missing';
   }
+  // EU CLP 조화분류(Annex VI) — NITE-CHRIP EU 목록과 별개로 CAS(또는 CLP Index)로 직접 조회
+  eu.annexVI = lookupAnnex6(cas, eu.clp);
 
   // 일본 — NITE-CHRIP 실시간 공개 조회
   const jp = { status: 'wait', chripId: '', nameJa: '', nameEn: '', formula: '', count: 0, sections: [] };
@@ -524,4 +583,4 @@ module.exports = async function handler(req, res) {
   }
 };
 
-module.exports._internal = { parseNitePage, buildResponse, fetchNite, fetchSrs };
+module.exports._internal = { parseNitePage, buildResponse, fetchNite, fetchSrs, lookupAnnex6 };

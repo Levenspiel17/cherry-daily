@@ -1,0 +1,527 @@
+'use strict';
+/**
+ * Cherry #cas — EU · 미국 · 일본 · 중국 0원 공식 규제 데이터 서버사이드 프록시 (Vercel Serverless Function).
+ *
+ *   GET /api/cas-global?cas=79-01-6
+ *     → { cas, checkedAt, nite, us, eu, jp, cn }
+ *
+ * 사용하는 0원 · 무키 공개 소스
+ *  - 미국  : EPA SRS REST Web Services (Substance Registry Services) — 키 없음
+ *            https://cdxapps.epa.gov/oms-substance-registry-services/rest-api/substance/cas/{CAS}
+ *            → 이 물질을 추적/규제하는 EPA 목록(TSCA Inventory, TSCA 6, TRI, CERCLA, CAA, CWA, RCRA …)과 목록별 명칭
+ *  - 일본/EU/중국/미국 TSCA : NITE-CHRIP (일본 NITE 화학물질종합정보제공시스템) 공개 조회 — 키 없음
+ *            https://www.chem-info.nite.go.jp/chem/chrip/chrip_search/srhChripIdLst?txNumSh={CAS}
+ *            → 일본 化審法·安衛法·化管法(PRTR)·毒劇法 … + EU REACH/SVHC(후보·허가)/CLP 조화분류/제한조항
+ *              + 중국 위험화학품 목록(2015) + 미국 TSCA Inventory/SNUR
+ *
+ * - ECHA(echa.europa.eu / chem.echa.europa.eu) 직접 호출은 Azure WAF 403 으로 차단되어,
+ *   EU 정보는 ECHA 목록을 NITE-CHRIP이 수록한 값을 그대로 사용한다(출처를 화면에 명시).
+ * - 데이터를 지어내지 않는다: 소스가 응답하지 못하면 그 국가는 status 'wait'(실시간 연동 대기).
+ * - 어떤 키도 사용/저장/노출하지 않는다.
+ */
+
+const https = require('https');
+
+const UA = 'Cherry-CAS-Global/1.0 (+https://rpc1-cherry.vercel.app/)';
+const NITE_HOST = 'https://www.chem-info.nite.go.jp';
+const NITE_SEARCH = NITE_HOST + '/chem/chrip/chrip_search/srhChripIdLst';
+const NITE_PAGE = NITE_HOST + '/chem/chrip/chrip_search/cmpInfDsp';
+const SRS_BASE = 'https://cdxapps.epa.gov/oms-substance-registry-services/rest-api/substance/cas/';
+
+/* ── HTTP ─────────────────────────────────────────────── */
+function requestOnce(urlStr, timeoutMs) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+    let timer = null;
+    let req = null;
+    try {
+      const u = new URL(urlStr);
+      const ac = new AbortController();
+      timer = setTimeout(() => { try { ac.abort(); } catch (e) {} }, Math.max(500, timeoutMs));
+      req = https.get(
+        u,
+        { headers: { 'User-Agent': UA, Accept: '*/*', 'Accept-Language': 'ja,en;q=0.8' }, signal: ac.signal },
+        (res) => {
+          const chunks = [];
+          res.on('data', (c) => chunks.push(c));
+          res.on('end', () => {
+            if (timer) clearTimeout(timer);
+            done({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') });
+          });
+          res.on('error', (e) => {
+            if (timer) clearTimeout(timer);
+            done({ status: null, err: (e && (e.code || e.name)) || 'res-error' });
+          });
+        }
+      );
+      req.on('error', (e) => {
+        if (timer) clearTimeout(timer);
+        done({ status: null, err: (e && (e.code || e.name || e.message)) || 'network-error' });
+      });
+    } catch (e) {
+      if (timer) clearTimeout(timer);
+      done({ status: null, err: 'bad-url' });
+    }
+  });
+}
+
+async function httpGetFollow(urlStr, timeoutMs, maxHops) {
+  const deadline = Date.now() + timeoutMs;
+  let url = urlStr;
+  const hops = maxHops == null ? 3 : maxHops;
+  for (let i = 0; i <= hops; i++) {
+    const remain = deadline - Date.now();
+    if (remain <= 0) return { status: null, err: 'timeout', finalUrl: url };
+    const r = await requestOnce(url, remain);
+    if (r.status == null) return { status: null, err: r.err, finalUrl: url };
+    if ([301, 302, 303, 307, 308].indexOf(r.status) !== -1 && r.headers && r.headers.location && i < hops) {
+      try { url = new URL(r.headers.location, url).toString(); } catch (e) { return { status: null, err: 'bad-location', finalUrl: url }; }
+      continue;
+    }
+    r.finalUrl = url;
+    return r;
+  }
+  return { status: null, err: 'too-many-redirects', finalUrl: url };
+}
+
+/* ── NITE-CHRIP ───────────────────────────────────────── */
+async function fetchNitePage(cid, timeoutMs) {
+  const url = NITE_PAGE + '?cid=' + encodeURIComponent(cid) + '&bcPtn=5';
+  let r = await httpGetFollow(url, timeoutMs, 1);
+  // 가끔 503 'Access denied' 를 돌려주므로 한 번 더 시도
+  if (r.status == null || r.status >= 500 || /Access denied/i.test(r.body || '')) {
+    await new Promise((ok) => setTimeout(ok, 600));
+    const remain = Math.max(1500, timeoutMs - 600);
+    r = await httpGetFollow(url, remain, 1);
+  }
+  return r;
+}
+
+async function fetchNite(cas, timeoutMs) {
+  const out = { ok: false, found: false, http: null, ms: 0, error: null, chripId: null, page: null };
+  const t0 = Date.now();
+  const b64 = encodeURIComponent(Buffer.from(String(cas), 'utf8').toString('base64'));
+  const url = NITE_SEARCH + '?_e_trans=&shMd=0&txNumSh=' + b64 + '&ltNumTp=1&bcPtn=5';
+  let r = await httpGetFollow(url, timeoutMs, 3);
+  out.http = r.status == null ? null : r.status;
+  if (r.status == null) { out.ms = Date.now() - t0; out.error = r.err || 'network-error'; return out; }
+  if (r.status >= 400) { out.ms = Date.now() - t0; out.error = 'http-' + r.status; return out; }
+
+  const fu = String(r.finalUrl || '');
+  if (/srhInput/.test(fu) || /err=EA0003/.test(fu)) {
+    out.ok = true; out.found = false; out.ms = Date.now() - t0; return out;
+  }
+  let mCid = /cmpInfDsp\?cid=(C\d{3}-\d{3}-\d{2}[A-Z])/.exec(fu);
+  if (!mCid) {
+    // 중간 검색결과(후보 여러 건) 페이지일 수 있다 → 첫 후보 CHRIP_ID 로 이동
+    const m2 = /(?:cmpInfDsp\?cid=|changeChrip\(')(C\d{3}-\d{3}-\d{2}[A-Z])/.exec(r.body || '');
+    if (m2) {
+      const remain = Math.max(3000, timeoutMs - (Date.now() - t0));
+      const r2 = await fetchNitePage(m2[1], remain);
+      out.http = r2.status == null ? null : r2.status;
+      if (r2.status == null || r2.status >= 400) { out.ms = Date.now() - t0; out.error = r2.err || ('http-' + r2.status); return out; }
+      out.ok = true; out.found = true; out.chripId = m2[1]; out.page = r2.body; out.ms = Date.now() - t0; return out;
+    }
+    // 데이터 없음 문구
+    if (/対象データがありません|該当するデータがありません/.test(r.body || '')) {
+      out.ok = true; out.found = false; out.ms = Date.now() - t0; return out;
+    }
+    out.ok = true; out.found = false; out.ms = Date.now() - t0; return out;
+  }
+
+  out.chripId = mCid[1];
+  if (/Access denied/i.test(r.body || '') || !r.body || r.body.length < 5000) {
+    const remain = Math.max(3000, timeoutMs - (Date.now() - t0));
+    const r2 = await fetchNitePage(out.chripId, remain);
+    out.http = r2.status == null ? null : r2.status;
+    if (r2.status == null || r2.status >= 400 || /Access denied/i.test(r2.body || '')) {
+      out.ms = Date.now() - t0; out.error = r2.err || ('http-' + r2.status); return out;
+    }
+    out.page = r2.body;
+  } else {
+    out.page = r.body;
+  }
+  out.ok = true; out.found = true; out.ms = Date.now() - t0;
+  return out;
+}
+
+function htmlDecode(s) {
+  return String(s)
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+function cellText(s) {
+  return htmlDecode(String(s).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+}
+function cap(s, n) {
+  s = String(s == null ? '' : s);
+  return s.length > n ? s.slice(0, n - 1) + '…' : s;
+}
+
+/** NITE-CHRIP 물질 페이지 HTML → { general, sections:[{g,t,tables:[[[k,v],...],...]}] } */
+function parseNitePage(html) {
+  const out = { general: {}, sections: [] };
+  if (!html) return out;
+
+  // 최상위 분류(一般情報 / 国内法規制情報 / 外国法規制情報 / 有害性・リスク評価情報 / 試験結果・試験報告書)
+  const groups = [];
+  const re1 = /<div class="ac-node1[^"]*"[^>]*>([\s\S]*?)<\/div>/g;
+  let m;
+  while ((m = re1.exec(html))) {
+    const t = cellText(m[1]);
+    let g = 'other';
+    if (/国内法規制/.test(t)) g = 'domestic';
+    else if (/外国法規制/.test(t)) g = 'foreign';
+    else if (/有害性/.test(t)) g = 'hazard';
+    else if (/試験結果/.test(t)) g = 'test';
+    else if (/一般情報/.test(t)) g = 'general';
+    groups.push({ at: m.index, g });
+  }
+  function groupAt(idx) {
+    let g = 'other';
+    for (let i = 0; i < groups.length; i++) { if (groups[i].at <= idx) g = groups[i].g; else break; }
+    return g;
+  }
+
+  // ac-node4 = 개별 정보원(법령) 노드
+  const marks = [];
+  const re4 = /<div class="ac-node4[^"]*"[^>]*>/g;
+  while ((m = re4.exec(html))) marks.push({ at: m.index, end: re4.lastIndex });
+
+  for (let i = 0; i < marks.length; i++) {
+    const start = marks[i].end;
+    const stop = i + 1 < marks.length ? marks[i + 1].at : Math.min(html.length, start + 120000);
+    const chunk = html.slice(start, stop);
+    let head = chunk;
+    const cut = head.search(/データの説明|<a\s|<\/div>/);
+    if (cut >= 0) head = head.slice(0, cut);
+    const title = cap(cellText(head), 90);
+    if (!title) continue;
+    const g = groupAt(marks[i].at);
+
+    const tables = [];
+    const reT = /<table[^>]*class="[^"]*list-table[^"]*"[^>]*>([\s\S]*?)<\/table>/g;
+    let tm;
+    while ((tm = reT.exec(chunk)) && tables.length < 6) {
+      const tb = tm[1];
+      const rows = [];
+      const reR = /<tr[^>]*>([\s\S]*?)<\/tr>/g;
+      let rm;
+      while ((rm = reR.exec(tb)) && rows.length < 14) {
+        const reC = /<t[dh]\b([^>]*)>([\s\S]*?)<\/t[dh]>/g;
+        let cm;
+        const cells = [];
+        while ((cm = reC.exec(rm[1]))) {
+          cells.push({ hdr: /t-header/.test(cm[1] || ''), txt: cap(cellText(cm[2]), 160) });
+        }
+        let key = null;
+        for (let c = 0; c < cells.length; c++) {
+          const cell = cells[c];
+          if (cell.hdr) key = cell.txt;
+          else if (key !== null) { rows.push([key, cell.txt]); key = null; }
+          else if (cell.txt) rows.push(['', cell.txt]);
+        }
+      }
+      if (rows.length) tables.push(rows);
+    }
+    if (!tables.length) continue;
+    out.sections.push({ g: g, t: title, tables: tables });
+
+    // 일반정보
+    if (title === '一般情報' && !Object.keys(out.general).length) {
+      const first = (tables[0] || []);
+      for (let k = 0; k < first.length; k++) {
+        if (first[k][0]) out.general[first[k][0]] = first[k][1];
+      }
+    }
+  }
+  return out;
+}
+
+/* ── EPA SRS ──────────────────────────────────────────── */
+const US_CATS = [
+  { key: 'tsca_inv', label: 'TSCA Inventory', re: /^TSCA Inventory$/i },
+  { key: 'tsca_rule', label: 'TSCA §6·§5(a)·§12(b)', re: /(TSCA\s*6|TSCA\s*5\(a\)|TSCA\s*12\(b\))/i },
+  { key: 'tri', label: 'TRI · EPCRA 313', re: /Toxics Release Inventory/i },
+  { key: 'cercla', label: 'CERCLA', re: /Comprehensive Environmental Response.*Hazardous Substances/i },
+  { key: 'hap', label: 'CAA 유해대기오염물질(HAP)', re: /Hazardous Air Pollutants/i },
+  { key: 'cwa', label: 'Clean Water Act', re: /Clean Water Act/i },
+  { key: 'rcra', label: 'RCRA', re: /Hazardous Constituents|Hazardous Discarded|40 CFR 26|Land Disposal/i },
+  { key: 'sdwa', label: 'SDWA 음용수', re: /Safe Drinking Water|National Primary Drinking Water/i },
+  { key: 'ehs', label: 'EPCRA EHS', re: /Extremely Hazardous Substance List/i },
+  { key: 'atsdr', label: 'ATSDR 우선물질목록', re: /Priority List of Hazardous Substances/i },
+];
+
+async function fetchSrs(cas, timeoutMs) {
+  const out = { ok: false, http: null, error: null, name: '', listCount: 0, lists: [], highlights: [] };
+  const r = await httpGetFollow(SRS_BASE + encodeURIComponent(cas), timeoutMs, 1);
+  out.http = r.status == null ? null : r.status;
+  if (r.status == null) { out.error = r.err || 'network-error'; return out; }
+  if (r.status === 404) { out.ok = true; return out; } // SRS에 없음
+  if (r.status >= 400) { out.error = 'http-' + r.status; return out; }
+  let j;
+  try { j = JSON.parse(r.body); } catch (e) { out.error = 'bad-json'; return out; }
+  const recs = Array.isArray(j) ? j : (j ? [j] : []);
+  if (!recs.length) { out.ok = true; return out; }
+  const rec = recs[0] || {};
+  out.name = String(rec.epaName || rec.systematicName || '');
+  const set = new Set();
+  const syns = Array.isArray(rec.synonyms) ? rec.synonyms : [];
+  for (let i = 0; i < syns.length; i++) {
+    const ln = String((syns[i] && syns[i].listName) || '').trim();
+    if (ln) set.add(ln);
+  }
+  out.lists = Array.from(set).sort();
+  out.listCount = out.lists.length;
+  // 핵심 목록 하이라이트 (카테고리별 1개)
+  for (let c = 0; c < US_CATS.length; c++) {
+    const cat = US_CATS[c];
+    const hits = out.lists.filter((l) => cat.re.test(l));
+    if (hits.length) out.highlights.push({ key: cat.key, label: cat.label, lists: hits.slice(0, 3) });
+  }
+  out.ok = true;
+  return out;
+}
+
+/* ── NITE 섹션 → 국가별 요약 ──────────────────────────── */
+function rowsToMap(rows) {
+  const o = {};
+  for (let i = 0; i < (rows || []).length; i++) {
+    const k = rows[i][0], v = rows[i][1];
+    if (k && !(k in o)) o[k] = v;
+  }
+  return o;
+}
+function findRows(rows, names) {
+  for (let i = 0; i < (rows || []).length; i++) {
+    if (names.indexOf(rows[i][0]) !== -1) return rows[i][1];
+  }
+  return '';
+}
+function pickSections(parsed, group, re) {
+  return (parsed.sections || []).filter((s) => (!group || s.g === group) && re.test(s.t));
+}
+
+function buildJp(parsed) {
+  const secs = pickSections(parsed, 'domestic', /./).slice(0, 24);
+  const out = { count: secs.length, chripId: parsed.general['CHRIP_ID'] || '', nameJa: parsed.general['日本語名'] || '', nameEn: parsed.general['英語名'] || '', formula: parsed.general['分子式'] || '', sections: [] };
+  for (let i = 0; i < secs.length; i++) {
+    const s = secs[i];
+    const rows = [];
+    const tb = s.tables[0] || [];
+    for (let r = 0; r < tb.length && rows.length < 8; r++) {
+      if (tb[r][0]) rows.push([cap(tb[r][0], 40), cap(tb[r][1], 160)]);
+    }
+    out.sections.push({ t: s.t, rows: rows, n: s.tables.length });
+  }
+  return out;
+}
+
+function buildEu(parsed) {
+  const eu = { ec: '', registered: [], svhc: [], clp: [], restriction: [], ecInv: [] };
+  const secs = (parsed.sections || []).filter((s) => s.g === 'foreign');
+  for (let i = 0; i < secs.length; i++) {
+    const s = secs[i];
+    if (/REACH：登録物質|REACH: ?登録物質/.test(s.t)) {
+      const r = s.tables[0] || [];
+      const ec = findRows(r, ['EC番号', 'EC 番号']) || findRows(r, ['ECナンバー']);
+      const nm = findRows(r, ['物質名称']) || findRows(r, ['名称']);
+      if (ec || nm) eu.registered.push({ ec: ec, name: nm });
+      if (ec && !eu.ec) eu.ec = ec;
+    } else if (/高懸念物質|SVHC/.test(s.t)) {
+      for (let k = 0; k < s.tables.length; k++) {
+        const r = s.tables[k];
+        const st = findRows(r, ['ステータス']);
+        const ec = findRows(r, ['EC番号', 'EC 番号']);
+        const nm = findRows(r, ['物質名称']);
+        const reason = findRows(r, ['固有の有害性', '候補理由']);
+        const date = findRows(r, ['収載日']);
+        const sunset = findRows(r, ['サンセット日']);
+        eu.svhc.push({ status: st, ec: ec, name: nm, reason: reason, date: date, sunset: sunset });
+        if (ec && !eu.ec) eu.ec = ec;
+      }
+    } else if (/CLP.*調和分類/.test(s.t)) {
+      for (let k = 0; k < s.tables.length; k++) {
+        const r = s.tables[k];
+        eu.clp.push({ index: findRows(r, ['Index番号', 'インデックス番号']), ec: findRows(r, ['EC番号', 'EC 番号']), name: findRows(r, ['Chemical Name', '化学物質名称', '物質名称']) });
+        const ec = findRows(r, ['EC番号', 'EC 番号']); if (ec && !eu.ec) eu.ec = ec;
+      }
+    } else if (/制限物質/.test(s.t)) {
+      for (let k = 0; k < s.tables.length; k++) {
+        const r = s.tables[k];
+        eu.restriction.push({ entry: findRows(r, ['エントリー番号']), ec: findRows(r, ['EC 番号', 'EC番号']), name: findRows(r, ['エントリー名称']), sub: findRows(r, ['エントリーの細分']), substance: findRows(r, ['物質名称']), cond: findRows(r, ['制限条件']) });
+      }
+    } else if (/ECインベントリ|EC Inventory/i.test(s.t)) {
+      const r = s.tables[0] || [];
+      eu.ecInv.push({ ec: findRows(r, ['EC番号', 'EC 番号']), name: findRows(r, ['EC名称']) });
+    }
+  }
+  return eu;
+}
+
+function buildUsTsca(parsed) {
+  const out = { inventory: [], snur: [], risk: [] };
+  const secs = (parsed.sections || []).filter((s) => s.g === 'foreign');
+  for (let i = 0; i < secs.length; i++) {
+    const s = secs[i];
+    if (/TSCAインベントリ|TSCA Inventory/i.test(s.t)) {
+      for (let k = 0; k < s.tables.length; k++) {
+        const r = s.tables[k];
+        out.inventory.push({ name: findRows(r, ['TSCA名称', '化学物質名称']), flag: findRows(r, ['FLAG']), activity: findRows(r, ['ACTIVITY']), uvcb: findRows(r, ['UVCB']), def: findRows(r, ['DEF']) });
+      }
+    } else if (/SNUR|重要新規利用規則/.test(s.t)) {
+      for (let k = 0; k < s.tables.length; k++) {
+        const r = s.tables[k];
+        out.snur.push({ section: findRows(r, ['Section番号']), name: findRows(r, ['SNUR名称', '化学物質名']) });
+      }
+    } else if (/TSCA.*(優先|リスク評価|リスク規制|リスク評価並びに規制)/.test(s.t)) {
+      for (let k = 0; k < s.tables.length; k++) {
+        const r = s.tables[k];
+        const m = rowsToMap(r);
+        out.risk.push(m);
+      }
+    }
+  }
+  return out;
+}
+
+function buildCn(parsed) {
+  const out = { hazardous: [] };
+  const secs = (parsed.sections || []).filter((s) => s.g === 'foreign');
+  for (let i = 0; i < secs.length; i++) {
+    const s = secs[i];
+    if (/中国.*危険化学品目録|危険化学品目録/.test(s.t)) {
+      for (let k = 0; k < s.tables.length; k++) {
+        const r = s.tables[k];
+        out.hazardous.push({ no: findRows(r, ['番号']), name: findRows(r, ['品名']), alias: findRows(r, ['別名']), note: findRows(r, ['備考']) });
+      }
+    }
+  }
+  return out;
+}
+
+/* ── 조립 ─────────────────────────────────────────────── */
+function kstNow() {
+  return new Date(Date.now() + 9 * 3600 * 1000).toISOString().replace(/\.\d{3}Z$/, '+09:00');
+}
+
+function buildResponse(cas, nite, srs, opts) {
+  const o = opts || {};
+  const parsed = (nite && nite.ok && nite.found) ? parseNitePage(nite.page) : null;
+
+  // 미국 — EPA SRS (공식 API 실시간) + NITE-CHRIP TSCA (공식 목록)
+  const us = { status: 'wait', source: '', srs: null, tsca: null };
+  if (srs && srs.ok) {
+    us.srs = { ok: true, name: srs.name, listCount: srs.listCount, lists: srs.lists, highlights: srs.highlights };
+    us.status = 'live';
+  } else if (srs) {
+    us.srs = { ok: false, error: srs.error || 'error' };
+  }
+  if (parsed) {
+    const tsca = buildUsTsca(parsed);
+    if (tsca.inventory.length || tsca.snur.length || tsca.risk.length) us.tsca = tsca;
+  }
+  us.source = us.status === 'live'
+    ? ('EPA SRS REST API(실시간)' + (us.tsca ? ' + NITE-CHRIP TSCA' : ''))
+    : (us.tsca ? 'NITE-CHRIP TSCA(공식 목록)' : 'EPA SRS · NITE-CHRIP');
+  us.status = us.status === 'live' ? 'live' : (us.tsca ? 'list' : 'wait');
+
+  // EU — NITE-CHRIP 수록 ECHA(REACH·CLP) 목록 (ECHA 직접 호출은 WAF 차단)
+  const eu = { status: 'wait', ec: '', registered: [], svhc: [], clp: [], restriction: [], ecInv: [] };
+  if (parsed) {
+    const e = buildEu(parsed);
+    eu.ec = e.ec; eu.registered = e.registered; eu.svhc = e.svhc; eu.clp = e.clp; eu.restriction = e.restriction; eu.ecInv = e.ecInv;
+    eu.status = 'list';
+  } else if (nite && nite.ok) {
+    eu.status = 'missing';
+  }
+
+  // 일본 — NITE-CHRIP 실시간 공개 조회
+  const jp = { status: 'wait', chripId: '', nameJa: '', nameEn: '', formula: '', count: 0, sections: [] };
+  if (parsed) {
+    const j = buildJp(parsed);
+    jp.chripId = j.chripId; jp.nameJa = j.nameJa; jp.nameEn = j.nameEn; jp.formula = j.formula; jp.count = j.count; jp.sections = j.sections;
+    jp.status = 'live';
+  } else if (nite && nite.ok) {
+    jp.status = 'missing';
+  }
+
+  // 중국 — NITE-CHRIP 수록 중국 위험화학품 목록(2015)
+  const cn = { status: 'wait', hazardous: [] };
+  if (parsed) {
+    cn.hazardous = buildCn(parsed).hazardous;
+    cn.status = 'list';
+  } else if (nite && nite.ok) {
+    cn.status = 'missing';
+  }
+
+  return {
+    cas: cas,
+    checkedAt: kstNow(),
+    nite: {
+      ok: !!(nite && nite.ok),
+      found: !!(nite && nite.found),
+      ms: nite ? nite.ms : null,
+      http: nite ? nite.http : null,
+      error: nite ? nite.error : 'not-called',
+    },
+    us: us,
+    eu: eu,
+    jp: jp,
+    cn: cn,
+  };
+}
+
+/* ── 캐시 (웜 인스턴스 메모리, 10분) ──────────────────── */
+const MEM = new Map();
+const MEM_TTL = 10 * 60 * 1000;
+function memGet(cas) {
+  const x = MEM.get(cas);
+  if (!x) return null;
+  if (Date.now() - x.at > MEM_TTL) { MEM.delete(cas); return null; }
+  return x.v;
+}
+function memSet(cas, v) {
+  if (MEM.size > 60) { const k = MEM.keys().next().value; MEM.delete(k); }
+  MEM.set(cas, { at: Date.now(), v: v });
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+
+  const q = req.query || {};
+  const raw = Array.isArray(q.cas) ? q.cas[0] : q.cas || '';
+  const cas = String(raw).replace(/\s+/g, '').trim();
+  if (!/^\d{2,7}-\d{2}-\d$/.test(cas)) {
+    res.status(400).json({ error: 'invalid-cas' });
+    return;
+  }
+  const cached = memGet(cas);
+  if (cached) {
+    res.status(200).json(cached);
+    return;
+  }
+  try {
+    const both = await Promise.all([
+      fetchNite(cas, 26000).catch((e) => ({ ok: false, found: false, error: 'nite-exception', ms: 0, http: null })),
+      fetchSrs(cas, 9000).catch((e) => ({ ok: false, error: 'srs-exception' })),
+    ]);
+    const v = buildResponse(cas, both[0], both[1], {});
+    if (v.nite.ok) memSet(cas, v);
+    res.status(200).json(v);
+  } catch (e) {
+    res.status(200).json({
+      cas: cas, checkedAt: kstNow(),
+      nite: { ok: false, found: false, ms: null, http: null, error: 'exception' },
+      us: { status: 'wait' }, eu: { status: 'wait' }, jp: { status: 'wait' }, cn: { status: 'wait' },
+    });
+  }
+};
+
+module.exports._internal = { parseNitePage, buildResponse, fetchNite, fetchSrs };

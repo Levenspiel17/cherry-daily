@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/cas-global.js": {
+      "maxDuration": 30
+    }
+  }
+}

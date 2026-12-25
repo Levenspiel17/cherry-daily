@@ -38,7 +38,7 @@ body{
 }
 .app{height:100svh;display:flex;flex-direction:column;max-width:620px;margin:0 auto;position:relative;background:var(--bg);overflow:hidden}
 @media (min-width:760px){.app{box-shadow:0 0 0 1px var(--line),0 40px 120px rgba(0,0,0,.45)}}
-/* 탭이 8개(피드·전체보기·카드뉴스·채용정보·Q&A·캘린더·MEETING PACK·아카이브) — 좁은 폭에서도 모두 보이게 */
+/* 탭이 9개(피드·규제검색·전체보기·카드뉴스·채용정보·Q&A·캘린더·MEETING PACK·아카이브) — 좁은 폭에서도 모두 보이게 */
 @media (max-width:480px){
   .nav-tab{padding:9px 4px 10px;font-size:11.5px;gap:3px}
   .nav-tab em{display:none}
@@ -65,7 +65,7 @@ header{flex:0 0 auto;background:linear-gradient(180deg,var(--bg) 72%,color-mix(i
 .eyebrowlogo{display:inline-block;height:15px;width:auto;vertical-align:-3px;margin-right:8px}
 .signmark{display:inline-block;height:15px;width:auto;vertical-align:-2px;margin-right:4px}
 .hd-date{margin-left:auto;font-size:10.5px;color:var(--muted);letter-spacing:.06em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.mainnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 4px;padding:9px 10px 0;position:relative;min-width:0}
+.mainnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 4px;padding:9px 10px 0;position:relative;min-width:0}
 .nav-tab{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:800;
   padding:9px 8px 10px;border-radius:10px;cursor:pointer;letter-spacing:-.01em;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:42px;white-space:nowrap}
 .nav-tab em{font-style:normal;font-size:10px;font-weight:800;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}
@@ -619,8 +619,8 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
 .viewer .close{position:absolute;top:calc(var(--safe-t) + 10px);right:14px;background:none;border:0;color:#FFB3C1;font-size:21px;cursor:pointer}
 @media (max-height:800px){.hero .hint{display:none}}
 @media (prefers-reduced-motion:reduce){.feed{scroll-behavior:auto}.progress b{transition:none}.a-panel,.a-chev,.a-item{transition:none}}
-/* 탭이 8개(피드·전체보기·카드뉴스·채용정보·Q&A·캘린더·PACK·아카이브) —
-   앱 폭(최대 620px)에 맞춰 4×2 컴팩트 그리드로 두 줄 배치해 모든 화면 폭에서 가로 넘침이 없다 */
+/* 탭이 9개(피드·규제검색·전체보기·카드뉴스·채용정보·Q&A·캘린더·PACK·아카이브) —
+   앱 폭(최대 620px)에 맞춰 3×3 컴팩트 그리드로 세 줄 배치해 모든 화면 폭에서 가로 넘침이 없다 */
 @media (max-width:640px){
   .mainnav{gap:0 2px;padding:7px 6px 0}
   .mainnav .nav-tab{padding:8px 2px 9px;font-size:11.5px;gap:3px;letter-spacing:-.03em;min-height:40px}
@@ -662,6 +662,88 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
   transition:opacity .2s,transform .2s;background:#220B12;color:#FFF6F2;border:1px solid var(--line-2);border-radius:999px;
   padding:10px 16px;font-size:12.5px;font-weight:800;z-index:90;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.4)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ── CAS No. 전세계 규제 검색 (#cas) ───────────────────── */
+.nav-tab .newpill{font-style:normal;font-size:9px;font-weight:900;letter-spacing:.04em;line-height:1.6;padding:1px 5px;border-radius:999px;color:#0B0407;background:linear-gradient(135deg,#BEF264,#7ED957);white-space:nowrap}
+.nav-tab[aria-selected="true"] .newpill{background:#BEF264;color:#0B0407}
+.cas-searchrow{display:flex;gap:8px;align-items:stretch;margin:2px 0 6px}
+.cas-searchrow .a-search{flex:1 1 auto;margin:0;min-width:0}
+.cas-searchrow .a-search input{font-family:var(--mono);font-size:17px;font-weight:800;letter-spacing:.02em;padding-left:38px;padding-right:42px}
+.cas-go{flex:0 0 auto;appearance:none;border:0;border-radius:14px;padding:0 18px;min-height:48px;min-width:64px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);font:inherit;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 30%,transparent)}
+.cas-go:active{transform:translateY(1px)}
+.cas-msg{min-height:18px;margin:0 0 10px;font-size:12.5px;line-height:1.5;font-weight:700;color:var(--muted)}
+.cas-msg.err{color:#FF8A9E}
+.cas-msg.ok{color:var(--ink-soft)}
+.cas-examples{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 16px}
+.cas-examples .lbl{font-family:var(--cond);font-size:10.5px;letter-spacing:.14em;color:var(--faint);font-weight:700;margin-right:2px}
+.cas-ex{appearance:none;border:1px solid var(--line-2);background:var(--panel);color:var(--ink-soft);border-radius:999px;padding:7px 11px;min-height:36px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.cas-ex b{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:800;letter-spacing:0}
+.cas-ex:active,.cas-ex:hover{border-color:var(--accent);color:var(--ink)}
+.cas-card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:15px 14px;margin:0 0 12px}
+.cas-card.hero{border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 12%,var(--panel)),var(--panel) 60%)}
+.cas-k{font-family:var(--cond);font-size:10.5px;font-weight:700;letter-spacing:.18em;color:var(--accent);margin:0 0 4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cas-k .n{margin-left:auto;font-family:inherit;letter-spacing:.04em;font-size:10.5px;color:var(--muted);font-weight:700}
+.cas-name{font-size:22px;font-weight:900;letter-spacing:-.03em;line-height:1.2;margin:2px 0 2px;overflow-wrap:anywhere}
+.cas-koname{font-size:14px;font-weight:800;color:var(--ink-soft);margin:0 0 3px;overflow-wrap:anywhere}
+.cas-iupac{font-size:12.5px;color:var(--muted);margin:0 0 10px;overflow-wrap:anywhere}
+.cas-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.cas-chip{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--line-2);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;color:var(--muted);background:var(--bg-2);max-width:100%}
+.cas-chip b{font-family:var(--mono);font-size:12px;color:var(--ink);font-weight:800;letter-spacing:0}
+.cas-chip.cas b{color:var(--accent)}
+.cas-note{font-size:11.5px;line-height:1.6;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+.cas-note b{color:var(--ink-soft)}
+.cas-acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.cas-btn{appearance:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--ink);border-radius:999px;padding:8px 13px;min-height:38px;font:inherit;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer;line-height:1.2}
+.cas-btn.primary{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--ink)}
+.cas-btn:active{transform:translateY(1px)}
+.cas-src{font-size:10.5px;color:var(--faint);margin:7px 0 0;line-height:1.55}
+.cas-ghs-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 8px}
+.cas-signal{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:900;border-radius:999px;padding:4px 11px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--ink)}
+.cas-signal.danger{border-color:#FF6B81;color:#FFB3BF;background:color-mix(in srgb,#FF2D55 18%,transparent)}
+.cas-signal.warning{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.cas-pictos{display:flex;gap:7px;flex-wrap:wrap}
+.cas-picto{width:54px;height:54px;border-radius:12px;background:#fff;padding:4px;border:1px solid var(--line-2);display:grid;place-items:center}
+.cas-picto img{width:100%;height:100%;object-fit:contain;display:block}
+.cas-hlist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.cas-hlist li{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5;color:var(--ink-soft);overflow-wrap:anywhere}
+.cas-hcode{flex:0 0 auto;font-family:var(--mono);font-size:11px;font-weight:800;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:6px;padding:1px 6px;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.cas-more{margin-top:7px}
+.cas-more summary{cursor:pointer;font-size:12px;font-weight:800;color:var(--accent);padding:6px 0;min-height:36px;display:flex;align-items:center}
+.cas-pcode{font-family:var(--mono);font-size:10.5px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere;margin:6px 0 0}
+.cas-hit{border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin:8px 0 0;background:var(--bg-2)}
+.cas-hit a.t{display:block;color:var(--ink);text-decoration:none;font-size:14px;font-weight:800;line-height:1.42;overflow-wrap:anywhere}
+.cas-hit .m{display:block;margin-top:3px;font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.cas-hit .s{display:block;margin-top:5px;font-size:12.5px;line-height:1.55;color:var(--ink-soft);overflow-wrap:anywhere}
+.cas-hit .go{display:inline-flex;align-items:center;min-height:36px;margin-top:4px;font-size:12px;font-weight:800;color:var(--accent);text-decoration:none}
+.cas-db{border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;margin:8px 0 0;background:var(--panel)}
+.cas-db-h{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.cas-flag{flex:0 0 auto;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:21px;background:var(--bg-2);border:1px solid var(--line-2);line-height:1}
+.cas-db-t{min-width:0}
+.cas-db-t b{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.02em;overflow-wrap:anywhere}
+.cas-db-t span{display:block;font-size:11px;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
+.cas-db p{font-size:12.5px;line-height:1.6;color:var(--ink-soft);margin:7px 0 8px;overflow-wrap:anywhere}
+.cas-db p b{color:var(--ink)}
+.cas-db .cas-acts{margin-top:0}
+.cas-tag{display:inline-block;margin-top:7px;margin-right:5px;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;border:1px solid var(--line-2);color:var(--muted);background:var(--bg-2)}
+.cas-tag.auto{border-color:color-mix(in srgb,#7ED957 55%,transparent);color:#BEF264;background:color-mix(in srgb,#7ED957 12%,transparent)}
+.cas-disclaim{margin:18px 0 0;padding:12px 13px;border:1px dashed var(--line-2);border-radius:12px;font-size:12px;line-height:1.65;color:var(--muted)}
+.cas-disclaim b{color:var(--ink-soft)}
+.cas-loading{display:flex;align-items:center;gap:10px;padding:22px 4px;color:var(--muted);font-size:13.5px;font-weight:700}
+.cas-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line-2);border-top-color:var(--accent);animation:casSpin .8s linear infinite;flex:0 0 auto}
+@keyframes casSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.cas-spin{animation:none}}
+@media (prefers-color-scheme:light){
+  .cas-tag.auto{color:#2E7D32;background:rgba(126,217,87,.22);border-color:rgba(46,125,50,.4)}
+  .cas-signal.danger{color:#B3123A}
+  .cas-signal.warning{color:#8A5A00}
+  .nav-tab .newpill{color:#0B0407}
+}
+@media (max-width:370px){
+  .cas-go{padding:0 13px;min-width:54px;font-size:14px}
+  .cas-searchrow .a-search input{font-size:15.5px}
+  .cas-name{font-size:20px}
+  .nav-tab .newpill{font-size:6.5px;padding:1px 2px}
+}
 </style>
 </head>
 <body>
@@ -673,6 +755,7 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
     </div>
     <nav class="mainnav" role="tablist" aria-label="보기">
       <button class="nav-tab" role="tab" data-view="feed" aria-selected="true" aria-controls="feed">피드</button>
+      <button class="nav-tab" role="tab" data-view="cas" aria-selected="false" aria-controls="view-cas">규제검색<span class="newpill">NEW</span></button>
       <button class="nav-tab" role="tab" data-view="today" aria-selected="false" aria-controls="view-today">전체보기<em id="todayBadge">0</em></button>
       <button class="nav-tab" role="tab" data-view="cards" aria-selected="false" aria-controls="view-cards">카드뉴스<em>8</em></button>
       <button class="nav-tab" role="tab" data-view="jobs" aria-selected="false" aria-controls="view-jobs">채용정보<em id="jobsBadge">0</em></button>
@@ -786,6 +869,33 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
         <a id="qB2bLink" href="mailto:rpc@safety-as.com">B2B 문의하기 ✉</a>
       </div>
       <p class="q-end">🍒 Cherry · RPC1 — 실무 Q&amp;A · 심사노트는 무료로 공개됩니다. 최신 법령·고시는 국가법령정보센터와 화학물질안전원 공고에서 다시 확인하세요.</p>
+    </div>
+  </section>
+
+  <section class="allview" id="view-cas" aria-label="CAS No. 전세계 화학물질 규제 검색" hidden>
+    <div class="a-wrap">
+      <div class="a-eyebrow"><picture><source media="(prefers-color-scheme:light)" srcset="brand/rpc17-logo-compact-light.png"><img class="eyebrowlogo" src="brand/rpc17-logo-compact-dark.png" alt="RPC17"></picture>RPC1 : Cherry — CAS SEARCH<span class="subpill-lg free">무료</span></div>
+      <h1 class="a-title">화학물질 <em>전세계 규제 검색</em></h1>
+      <p class="a-lead">CAS No. 하나로 <b>물질 기본정보·GHS 분류</b>(PubChem 공개 API 실시간 조회), <b>Cherry에 쌓인 관련 기사</b>, <b>각국 공식 규제 DB 바로가기</b>를 한 화면에 모아 보여 줍니다. 숫자만 넣어도(<b>79016</b>) CAS 형식으로 자동 정리하고, 체크섬까지 검증합니다.</p>
+
+      <div class="cas-searchrow">
+        <div class="a-search">
+          <span class="a-search-ico" aria-hidden="true">⌕</span>
+          <input id="casInput" type="search" inputmode="text" enterkeyhint="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CAS No. 입력 — 예: 79-01-6" aria-label="CAS 번호 입력">
+          <button id="casClear" class="a-clear" type="button" aria-label="입력 지우기" hidden>✕</button>
+        </div>
+        <button id="casGo" class="cas-go" type="button">조회</button>
+      </div>
+      <p class="cas-msg" id="casMsg" role="status" aria-live="polite"></p>
+      <div class="cas-examples" id="casExamples" role="group" aria-label="대표 물질 예시">
+        <span class="lbl">EXAMPLES</span>
+        <button class="cas-ex" type="button" data-cas="50-00-0"><b>50-00-0</b> 포름알데히드</button>
+        <button class="cas-ex" type="button" data-cas="79-01-6"><b>79-01-6</b> 트리클로로에틸렌(TCE)</button>
+        <button class="cas-ex" type="button" data-cas="71-43-2"><b>71-43-2</b> 벤젠</button>
+        <button class="cas-ex" type="button" data-cas="1330-20-7"><b>1330-20-7</b> 자일렌</button>
+      </div>
+      <div id="casResult" aria-live="polite"></div>
+      <p class="cas-disclaim"><b>공개 정보 및 공식 DB 연결용 참고 화면입니다. 실제 규제 해당 여부는 각 기관 원문·최신 고시를 반드시 확인하세요.</b> 이 화면은 규제 해당 여부를 판정하지 않으며, PubChem 조회 결과와 Cherry 내부 기사 매칭, 공식 DB 링크만 보여 줍니다.</p>
     </div>
   </section>
 
@@ -1765,13 +1875,452 @@ document.getElementById('qToggleAll').addEventListener('click', () => {
 });
 qAskHTML();
 
-/* ── 상단 뷰 전환 (피드 ↔ 아카이브 ↔ 카드뉴스 ↔ 채용정보 ↔ Q&A ↔ 캘린더 ↔ MEETING PACK) ── */
+/* ── CAS No. 전세계 규제 검색 (#cas) ─────────────────── */
+const CASVIEW = document.getElementById('view-cas');
+const CAS_INPUT = document.getElementById('casInput');
+const CAS_CLEAR = document.getElementById('casClear');
+const CAS_MSG = document.getElementById('casMsg');
+const CAS_RESULT = document.getElementById('casResult');
+const PUBCHEM = 'https://pubchem.ncbi.nlm.nih.gov';
+/* 한국어 통용명 — PubChem 동의어에 없는 국문명을 보완 (화면 표시·Cherry 기사 매칭용) */
+const CAS_KO = {
+  '50-00-0': ['포름알데히드', '폼알데하이드', '포르말린'],
+  '79-01-6': ['트리클로로에틸렌', '트리클로로에텐', '트리클렌', 'TCE'],
+  '71-43-2': ['벤젠'],
+  '1330-20-7': ['자일렌', '크실렌'],
+  '95-47-6': ['o-자일렌', '오르토자일렌'],
+  '108-38-3': ['m-자일렌', '메타자일렌'],
+  '106-42-3': ['p-자일렌', '파라자일렌'],
+  '108-88-3': ['톨루엔'],
+  '67-56-1': ['메탄올', '메틸알코올'],
+  '7664-93-9': ['황산'],
+  '7647-01-0': ['염산', '염화수소'],
+  '1310-73-2': ['수산화나트륨', '가성소다'],
+  '7440-43-9': ['카드뮴'],
+  '7439-97-6': ['수은'],
+  '7440-02-0': ['니켈'],
+  '7440-38-2': ['비소'],
+  '18540-29-9': ['6가크롬', '6가 크롬'],
+  '1333-82-0': ['삼산화크롬', '크롬산'],
+  '80-05-7': ['비스페놀A', '비스페놀 A', 'BPA'],
+  '117-81-7': ['DEHP', '프탈레이트'],
+  '84-74-2': ['DBP', '프탈레이트'],
+  '335-67-1': ['PFOA', '과불화옥탄산'],
+  '1763-23-1': ['PFOS', '과불화옥탄설폰산'],
+  '75-09-2': ['디클로로메탄', '염화메틸렌'],
+  '67-66-3': ['클로로포름'],
+  '56-23-5': ['사염화탄소'],
+  '100-42-5': ['스티렌'],
+  '75-01-4': ['염화비닐'],
+  '106-99-0': ['1,3-부타디엔', '부타디엔'],
+  '75-21-8': ['에틸렌옥사이드', '산화에틸렌'],
+  '79-06-1': ['아크릴아미드'],
+  '50-32-8': ['벤조[a]피렌', '벤조피렌'],
+  '91-20-3': ['나프탈렌'],
+  '62-53-3': ['아닐린'],
+  '108-95-2': ['페놀'],
+  '75-07-0': ['아세트알데히드'],
+  '7664-41-7': ['암모니아'],
+  '7783-06-4': ['황화수소'],
+  '75-15-0': ['이황화탄소'],
+  '74-90-8': ['시안화수소'],
+  '7697-37-2': ['질산'],
+  '7664-38-2': ['인산'],
+  '107-02-8': ['아크롤레인'],
+  '302-01-2': ['히드라진'],
+  '110-54-3': ['노말헥산', 'n-헥산'],
+  '78-93-3': ['메틸에틸케톤', 'MEK'],
+  '67-64-1': ['아세톤'],
+  '64-17-5': ['에탄올', '에틸알코올'],
+  '67-63-0': ['이소프로판올', '아이소프로필알코올'],
+  '100-41-4': ['에틸벤젠'],
+  '74-82-8': ['메탄'],
+  '7782-50-5': ['염소'],
+};
+/* 영문 동의어 가운데 일반 영단어와 겹쳐 오탐이 나기 쉬운 것 */
+const CAS_STOP = new Set(['lead','gold','silver','tin','ice','air','water','salt','soap','iron','copper','zinc']);
+let casSeq = 0;
+
+function casNormalize(raw){
+  let s = String(raw || '').trim().replace(/\s+/g, '');
+  if (/^\d{5,10}$/.test(s)) s = s.slice(0, -3) + '-' + s.slice(-3, -1) + '-' + s.slice(-1);
+  return s;
+}
+function casChecksumOk(s){
+  const m = /^(\d{2,7})-(\d{2})-(\d)$/.exec(s || '');
+  if (!m) return false;
+  const body = m[1] + m[2];
+  let sum = 0;
+  for (let i = 0; i < body.length; i++) sum += (+body[i]) * (body.length - i);
+  return (sum % 10) === (+m[3]);
+}
+function casSetMsg(text, kind){ CAS_MSG.textContent = text || ''; CAS_MSG.className = 'cas-msg' + (kind ? ' ' + kind : ''); }
+function casJson(res){ return res.json().catch(() => null); }
+function casFetch(url, ms){
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), ms || 20000) : null;
+  const p = fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+  return p.finally(() => { if (timer) clearTimeout(timer); });
+}
+function casGhsParse(json){
+  const out = { pictos: [], signals: [], h: [], p: [] };
+  if (!json || !json.Record) return out;
+  const seenP = new Set(), seenH = new Set();
+  function addInf(inf){
+    const name = inf.Name || '';
+    const arr = (inf.Value && inf.Value.StringWithMarkup) || [];
+    if (name === 'Pictogram(s)') {
+      arr.forEach(x => (x.Markup || []).forEach(mk => {
+        if (mk.Type === 'Icon' && mk.URL && !seenP.has(mk.URL)) { seenP.add(mk.URL); out.pictos.push({ url: mk.URL, name: mk.Extra || '' }); }
+      }));
+    } else if (name === 'Signal') {
+      arr.forEach(x => { const s = String(x.String || '').trim(); if (s && !out.signals.includes(s)) out.signals.push(s); });
+    } else if (name === 'GHS Hazard Statements') {
+      arr.forEach(x => {
+        const s = String(x.String || '').trim();
+        const m = /^(H\d{3})/.exec(s);
+        if (!m || seenH.has(m[1])) return;
+        seenH.add(m[1]);
+        out.h.push({ code: m[1], text: s.replace(/\s*\[(Warning|Danger)[^\]]*\]\s*$/i, '').replace(/\s*\[[^\]]*\]\s*$/, '').trim() });
+      });
+    } else if (name === 'Precautionary Statement Codes') {
+      arr.forEach(x => { const s = String(x.String || '').trim(); if (s && !out.p.includes(s)) out.p.push(s); });
+    }
+  }
+  function walk(sec){
+    if (!sec) return;
+    if (sec.TOCHeading === 'GHS Classification') { (sec.Information || []).forEach(addInf); return; }
+    (sec.Section || []).forEach(walk);
+  }
+  (json.Record.Section || []).forEach(walk);
+  return out;
+}
+function casReEsc(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function casWordTerm(t){ return /^[A-Za-z0-9][A-Za-z0-9 .,+\-]*[A-Za-z0-9]$/.test(t); }
+function casPattern(terms){
+  return terms.slice().sort((a, b) => b.length - a.length).map(t => {
+    const e = casReEsc(t);
+    return casWordTerm(t) ? '\\b' + e + '\\b' : e;
+  }).join('|');
+}
+function casTerms(cas, prop, syns){
+  const list = [], seen = new Set();
+  const add = t => {
+    t = String(t || '').trim().replace(/\s+/g, ' ');
+    if (!t) return;
+    const low = t.toLowerCase();
+    if (seen.has(low)) return;
+    seen.add(low); list.push(t);
+  };
+  add(cas); add(cas.replace(/-/g, ''));
+  (CAS_KO[cas] || []).forEach(add);
+  if (prop) { add(prop.Title); add(prop.IUPACName); }
+  (syns || []).slice(0, 60).forEach(s => {
+    s = String(s || '').trim();
+    const low = s.toLowerCase();
+    if (!s || CAS_STOP.has(low)) return;
+    if (list.length >= 26) return;
+    if (s.length < 3 || s.length > 48) return;
+    if (!/[A-Za-z]{3}/.test(s)) return;
+    if (/[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7a3]/.test(s)) return;
+    if (/^(cas[- ]|nsc|dtxsid|chebi|unii|einecs|ec[- ]|hsdb|niosh|epa[- ]|ccris|rtecs|nci[- ]|brn|nist|pubchem|sid[- ]?|cid[- ]?|un\d)/i.test(s)) return;
+    add(s);
+  });
+  return list.slice(0, 30);
+}
+function casHay(it){
+  if (!it.__casHay) {
+    const j = it.judgment || {};
+    it.__casHay = [it.title, it.title_orig, it.summary, (it.tags || []).join(' '), j.who, j.action, j.deadline, j.basis]
+      .filter(Boolean).join('\n');
+  }
+  return it.__casHay;
+}
+function casMatches(terms){
+  const pat = casPattern(terms);
+  if (!pat) return [];
+  const re = new RegExp(pat, 'gi');
+  const seen = new Set(), pool = [];
+  (ISSUE.items || []).forEach(it => { const k = it.url || it.title; if (!seen.has(k)) { seen.add(k); pool.push({ it, archive: true }); } });
+  (ISSUE.today_items || []).forEach(it => { const k = it.url || it.title; if (!seen.has(k)) { seen.add(k); pool.push({ it, archive: false }); } });
+  const out = [];
+  pool.forEach(x => {
+    const m = casHay(x.it).match(re);
+    if (m) out.push({ it: x.it, archive: x.archive, n: m.length });
+  });
+  out.sort((a, b) => String(b.it.date_iso || '').localeCompare(String(a.it.date_iso || '')) || (b.it.importance || 0) - (a.it.importance || 0));
+  return out;
+}
+function casHl(text, terms){
+  const s = esc(String(text || ''));
+  if (!terms.length) return s;
+  const re = new RegExp('(' + casPattern(terms) + ')', 'gi');
+  return s.replace(re, m => `<mark class="hl">${m}</mark>`);
+}
+function casSnippet(it, terms){
+  const re = new RegExp(casPattern(terms), 'i');
+  for (const k of ['summary', 'title_orig', 'title']) {
+    const v = String(it[k] || ''); if (!v) continue;
+    const m = re.exec(v); if (!m) continue;
+    const start = Math.max(0, m.index - 30), end = Math.min(v.length, m.index + m[0].length + 80);
+    let snip = v.slice(start, end).replace(/\s+/g, ' ').trim();
+    if (start > 0) snip = '…' + snip;
+    if (end < v.length) snip += '…';
+    return casHl(snip, terms);
+  }
+  return '';
+}
+function casB64(s){ try { return btoa(s); } catch (e) { return ''; } }
+function casDbCards(cas, cid){
+  const enc = encodeURIComponent(cas);
+  const b64 = encodeURIComponent(casB64(cas));
+  const cards = [
+    {
+      flag: '🇰🇷', name: '한국 · NCIS · 안전보건공단 MSDS', sub: '국립환경과학원 NCIS / 한국산업안전보건공단',
+      desc: '화평법·화관법 유해화학물질·기존화학물질(KECL)·사고대비물질 지정 여부와 국내 MSDS를 확인합니다. NCIS는 <b>화학물질 통합검색</b>에 CAS 번호를 붙여넣으세요.',
+      links: [
+        { label: 'NCIS 열기 ↗', href: 'https://ncis.nier.go.kr/main.do', note: '검색창에 CAS 붙여넣기' },
+        { label: 'KOSHA MSDS 검색결과 ↗', href: 'https://msds.kosha.or.kr/MSDSInfo/kcic/msdssearchAll.do?searchCondition=cas_no&searchKeyword=' + enc, auto: true, note: 'CAS 자동 검색' },
+      ],
+    },
+    {
+      flag: '🇪🇺', name: 'EU · ECHA (REACH · CLP)', sub: '유럽화학물질청 ECHA',
+      desc: 'ECHA <b>Search for chemicals</b>에서 REACH 등록·SVHC(고위험물질)·CLP 조화분류·제한 정보를 확인합니다. 검색창에 CAS 번호를 붙여넣고 약관 체크 후 검색하세요.',
+      links: [
+        { label: 'ECHA 물질검색 열기 ↗', href: 'https://echa.europa.eu/information-on-chemicals', note: '검색창에 CAS 붙여넣기' },
+        { label: 'ECHA CHEM (REACH 등록) ↗', href: 'https://chem.echa.europa.eu/', note: '검색창에 CAS 붙여넣기' },
+      ],
+    },
+    {
+      flag: '🇺🇸', name: '미국 · EPA CompTox · TSCA', sub: 'US EPA CompTox Chemicals Dashboard',
+      desc: 'EPA CompTox Chemicals Dashboard에서 CAS로 물질을 찾아 독성·노출·물리화학 데이터와 TSCA(독성물질관리법) 규제 정보를 확인합니다.',
+      links: [
+        { label: 'EPA CompTox 검색결과 ↗', href: 'https://comptox.epa.gov/dashboard/chemical/search-results?search=' + enc, auto: true, note: 'CAS 자동 검색' },
+        { label: 'EPA TSCA 안내 ↗', href: 'https://www.epa.gov/assessing-and-managing-chemicals-under-tsca', note: '제도 안내' },
+      ],
+    },
+    {
+      flag: '🇯🇵', name: '일본 · NITE-CHRIP', sub: 'NITE 화학물질종합정보제공시스템',
+      desc: 'NITE-CHRIP에서 CAS 번호로 化審法·安衛法·PRTR 등 일본 국내 규제와 GHS 분류, EU·미국·중국·한국·대만 규제 정보를 한 번에 조회합니다.',
+      links: [
+        { label: 'NITE-CHRIP 검색결과 ↗', href: 'https://www.chem-info.nite.go.jp/chem/chrip/chrip_search/srhChripIdLst?_e_trans=&shMd=0&txNumSh=' + b64 + '&ltNumTp=1&bcPtn=5', auto: true, note: 'CAS 자동 검색' },
+        { label: 'NITE-CHRIP 홈 ↗', href: 'https://www.chem-info.nite.go.jp/chem/chrip/chrip_search/systemTop', note: '사이트 첫 화면' },
+      ],
+    },
+    {
+      flag: '🇨🇳', name: '중국 · 생태환경부(MEE)', sub: '위험화학품 목록(2015) · IECSC 기존화학물질',
+      desc: '중국 위험화학품 목록(2015)·IECSC(중국 기존화학물질 목록)는 MEE 고시 원문에서 확인합니다. 위 <b>NITE-CHRIP 검색결과</b>의 <b>中国</b> 항목에서도 위험화학품 목록 수록 여부를 볼 수 있습니다.',
+      links: [
+        { label: '중국 생태환경부(MEE) ↗', href: 'https://www.mee.gov.cn/', note: '고시 원문 확인' },
+        { label: 'MEE English ↗', href: 'https://english.mee.gov.cn/', note: '영문 사이트' },
+      ],
+    },
+    {
+      flag: '🌍', name: '글로벌 · PubChem · OECD eChemPortal', sub: 'NIH PubChem / OECD eChemPortal / UK HSE',
+      desc: 'PubChem 공식 페이지와 OECD eChemPortal(참여국 정부 화학물질 DB 통합 검색)에서 같은 CAS를 이어서 확인합니다.',
+      links: [
+        { label: 'PubChem 공식 검색 ↗', href: 'https://pubchem.ncbi.nlm.nih.gov/#query=' + enc, auto: true, note: 'CAS 자동 검색' },
+        { label: 'OECD eChemPortal ↗', href: 'https://www.echemportal.org/echemportal/', note: 'CAS 붙여넣기' },
+        { label: '영국 HSE chemicals ↗', href: 'https://www.hse.gov.uk/chemicals/', note: '영국 HSE' },
+      ].concat(cid ? [{ label: 'PubChem 화합물 페이지 (CID ' + cid + ') ↗', href: 'https://pubchem.ncbi.nlm.nih.gov/compound/' + encodeURIComponent(cid), note: 'PubChem 물질 페이지' }] : []),
+    },
+  ];
+  const dbHTML = cards.map(c => {
+    const acts = c.links.map(l => `<a class="cas-btn${l.auto ? ' primary' : ''}" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('');
+    const tags = (c.links.some(l => l.auto) ? '<span class="cas-tag auto">● CAS 자동 입력</span>' : '') +
+      (c.links.some(l => !l.auto && l.note) ? c.links.filter(l => !l.auto && l.note).slice(0, 1).map(l => '<span class="cas-tag">○ ' + esc(l.note) + '</span>').join('') : '');
+    return `<div class="cas-db">
+      <div class="cas-db-h"><span class="cas-flag" aria-hidden="true">${c.flag}</span><div class="cas-db-t"><b>${esc(c.name)}</b><span>${esc(c.sub)}</span></div></div>
+      <p>${c.desc}</p>
+      <div class="cas-acts">${acts}</div>
+      ${tags ? '<div>' + tags + '</div>' : ''}
+    </div>`;
+  }).join('');
+  return `<div class="cas-card"><div class="cas-k">전세계 공식 규제 DB · 원클릭 조회 <span class="n">${cards.length}개 기관</span></div><p class="cas-note">초록 태그(<b>● CAS 자동 입력</b>)는 클릭하면 해당 CAS로 바로 검색됩니다. 그 밖의 사이트는 위 <b>CAS 번호 복사</b> 버튼으로 복사해 검색창에 붙여넣으세요. 각 사이트의 점검·차단 정책에 따라 일시적으로 접속되지 않을 수 있습니다.</p>${dbHTML}</div>`;
+}
+function casNotFoundCard(cas){
+  return `<div class="cas-card">
+    <div class="cas-k">NOT FOUND · PUBCHEM</div>
+    <div class="cas-name" style="font-size:18px">PubChem에서 <span style="color:var(--accent)">${esc(cas)}</span> 물질을 찾지 못했습니다</div>
+    <p class="cas-note">CAS 번호가 정확한지 확인해 보세요. PubChem에 등록되지 않은 혼합물·상업 제품·새 번호일 수 있습니다. 아래 공식 DB에서 직접 확인하세요.</p>
+    <div class="cas-acts">
+      <a class="cas-btn primary" href="${PUBCHEM}/#query=${encodeURIComponent(cas)}" target="_blank" rel="noopener">PubChem 웹에서 검색 ↗</a>
+      <button class="cas-btn" type="button" data-cascopy="${esc(cas)}">⧉ CAS 번호 복사</button>
+    </div>
+  </div>`;
+}
+function casSubstanceCard(o){
+  const p = o.prop || {};
+  const ko = CAS_KO[o.cas] || [];
+  const syns = o.syns || [];
+  const chips = [
+    `<span class="cas-chip cas"><span>CAS No.</span><b>${esc(o.cas)}</b></span>`,
+    p.MolecularFormula ? `<span class="cas-chip"><span>분자식</span><b>${esc(p.MolecularFormula)}</b></span>` : '',
+    p.MolecularWeight ? `<span class="cas-chip"><span>분자량</span><b>${esc(p.MolecularWeight)}</b></span>` : '',
+    p.ConnectivitySMILES ? `<span class="cas-chip"><span>SMILES</span><b style="overflow-wrap:anywhere;white-space:normal">${esc(p.ConnectivitySMILES)}</b></span>` : '',
+  ].join('');
+  const synLine = syns.filter(s => /[A-Za-z]{3}/.test(s)).slice(0, 8);
+  return `<div class="cas-card hero">
+    <div class="cas-k">물질 기본정보 · PubChem (CID ${esc(String(o.cid))}) <span class="n">NIH/NLM 공개 API</span></div>
+    <div class="cas-name">${esc(p.Title || p.IUPACName || o.cas)}${o.viaPrefix ? ' <span class="cas-tag" style="vertical-align:middle;margin-top:0">CAS-표기 매칭</span>' : ''}</div>
+    ${ko.length ? `<div class="cas-koname">🇰🇷 ${esc(ko.join(' · '))}</div>` : ''}
+    ${p.IUPACName ? `<p class="cas-iupac">IUPAC Name · ${esc(p.IUPACName)}</p>` : '<p class="cas-iupac"></p>'}
+    <div class="cas-chips">${chips}</div>
+    ${o.viaPrefix ? `<p class="cas-note">⚠️ <b>PubChem에서 CAS 번호 그대로의 단일 화합물 레코드를 찾지 못해</b> 'CAS-${esc(o.cas)}' 표기로 매칭된 레코드를 표시합니다. 혼합물·이성질체(UVCB)일 수 있으니 물질명과 구조를 꼭 확인하세요.</p>` : ''}
+    ${synLine.length ? `<p class="cas-note"><b>동의어</b> (PubChem, ${syns.length}개 중) · ${esc(synLine.join(' / '))}</p>` : ''}
+    <div class="cas-acts">
+      <button class="cas-btn" type="button" data-cascopy="${esc(o.cas)}">⧉ CAS 번호 복사</button>
+      <a class="cas-btn primary" href="${PUBCHEM}/compound/${encodeURIComponent(o.cid)}" target="_blank" rel="noopener">PubChem 물질 페이지 ↗</a>
+    </div>
+    <p class="cas-src">출처: PubChem PUG REST · 실시간 조회 (매번 새로 요청)</p>
+  </div>`;
+}
+function casGhsCard(o){
+  const g = o.ghs;
+  const head = `<div class="cas-k">GHS 분류 · PubChem PUG View <span class="n">${g && g.h.length ? 'H문구 ' + g.h.length + '개' : ''}</span></div>`;
+  if (!g || (!g.pictos.length && !g.signals.length && !g.h.length)) {
+    return `<div class="cas-card">${head}<p class="cas-note">PubChem에 이 물질의 <b>GHS Classification</b> 정보가 등록되어 있지 않습니다. 각국 공식 DB와 실제 MSDS·경고표지를 확인하세요.</p></div>`;
+  }
+  const sigOrder = ['Danger', 'Warning'];
+  const sigs = g.signals.slice().sort((a, b) => sigOrder.indexOf(a) - sigOrder.indexOf(b));
+  const sigHTML = sigs.map(s => {
+    const dg = /danger/i.test(s);
+    const ko = dg ? '위험' : (/warning/i.test(s) ? '경고' : '');
+    return `<span class="cas-signal ${dg ? 'danger' : 'warning'}">${ko ? ko + ' · ' : ''}${esc(s)}</span>`;
+  }).join('');
+  const pHTML = g.pictos.map(p => `<span class="cas-picto"><img src="${esc(p.url)}" alt="${esc(p.name || 'GHS 픽토그램')}" loading="lazy" referrerpolicy="no-referrer"></span>`).join('');
+  const hItem = x => `<li><span class="cas-hcode">${esc(x.code)}</span><span>${esc(String(x.text || '').replace(/^H\d{3}:?\s*/, ''))}</span></li>`;
+  const first = g.h.slice(0, 6).map(hItem).join('');
+  const more = g.h.slice(6).map(hItem).join('');
+  return `<div class="cas-card">
+    ${head}
+    <div class="cas-ghs-head">${sigHTML}${pHTML ? `<div class="cas-pictos">${pHTML}</div>` : ''}</div>
+    ${g.h.length ? `<ul class="cas-hlist">${first}</ul>` : '<p class="cas-note">H 문구(위험유해성 문구)가 등록되어 있지 않습니다.</p>'}
+    ${more ? `<details class="cas-more"><summary>H 문구 더 보기 · ${g.h.length - 6}개</summary><ul class="cas-hlist">${more}</ul></details>` : ''}
+    ${g.p.length ? `<details class="cas-more"><summary>예방조치 문구(P 코드) 보기</summary><p class="cas-pcode">${esc(g.p.join(' '))}</p></details>` : ''}
+    <p class="cas-src">PubChem GHS Classification은 ECHA C&amp;L 통보 등 제출 기관별 분류를 모은 값으로, 국가별 법정 분류(CLP Annex VI·한국 GHS 고시 등)와 다를 수 있습니다.</p>
+  </div>`;
+}
+function casArchiveCard(o){
+  const total = (ISSUE.items || []).length, today = (ISSUE.today_items || []).length;
+  const m = o.matches || [];
+  let used = [];
+  if (m.length) {
+    o.terms.forEach(t => {
+      const re = new RegExp(casPattern([t]), 'i');
+      if (m.some(h => re.test(casHay(h.it)))) used.push(t);
+    });
+  }
+  const hits = m.slice(0, 10).map(h => {
+    const it = h.it, j = it.judgment || {};
+    const date = String(it.date_iso || it.date || '').replace(/-/g, '.');
+    const snip = casSnippet(it, o.terms);
+    return `<div class="cas-hit">
+      <a class="t" href="${esc(it.url || '#')}" target="_blank" rel="noopener">${esc(it.title || '')}</a>
+      <span class="m">${esc(date)} · ${esc(it.category || '기타')}${it.region ? ' · ' + esc(it.region) : ''}${it.source ? ' · ' + esc(it.source) : ''}${h.archive ? '' : ' · 오늘의 뉴스'}</span>
+      ${snip ? `<span class="s">${snip}</span>` : ''}
+      ${j.action ? `<span class="s" style="color:var(--muted)"><b style="color:var(--accent);font-family:var(--cond);letter-spacing:.1em;font-size:10px">ACTION</b> ${esc(String(j.action).slice(0, 140))}</span>` : ''}
+      <a class="go" href="${esc(it.url || '#')}" target="_blank" rel="noopener">원문 기사 보기 ↗</a>
+    </div>`;
+  }).join('');
+  const inner = m.length
+    ? hits + (m.length > 10 ? `<p class="cas-note">외 ${m.length - 10}건은 아카이브 검색에서 물질명으로 찾아볼 수 있습니다.</p>` : '')
+    : `<p class="cas-note">Cherry 아카이브 <b>${total}건</b>과 오늘의 뉴스 <b>${today}건</b>에서 이 물질(CAS 번호·물질명·동의어)이 언급된 기사를 찾지 못했습니다. 새 기사가 수집되면 이 화면에서 자동으로 매칭됩니다.</p>`;
+  return `<div class="cas-card">
+    <div class="cas-k">Cherry 내부 매칭 · 아카이브+오늘의 뉴스 <span class="n">${m.length}건 / ${total + today}건</span></div>
+    ${used.length ? `<p class="cas-note" style="margin-top:0">매칭에 쓴 표현 · <b>${esc(used.slice(0, 8).join(' · '))}</b>${used.length > 8 ? ' …' : ''}</p>` : ''}
+    ${inner}
+  </div>`;
+}
+function casRenderAll(o){
+  let html = '';
+  if (o.err) {
+    html += `<div class="cas-card"><div class="cas-k">PUBCHEM 조회 실패</div><p class="cas-note">${esc(o.err)} 잠시 후 다시 시도하거나, 아래 공식 DB에서 직접 확인하세요.</p><div class="cas-acts"><a class="cas-btn primary" href="${PUBCHEM}/#query=${encodeURIComponent(o.cas)}" target="_blank" rel="noopener">PubChem 웹에서 검색 ↗</a><button class="cas-btn" type="button" data-cascopy="${esc(o.cas)}">⧉ CAS 번호 복사</button></div></div>`;
+  } else if (!o.cid) {
+    html += casNotFoundCard(o.cas);
+  } else {
+    html += casSubstanceCard(o) + casGhsCard(o);
+  }
+  html += casArchiveCard(o);
+  html += casDbCards(o.cas, o.cid);
+  CAS_RESULT.innerHTML = html;
+}
+async function casLookup(raw){
+  const cas = casNormalize(raw);
+  if (!cas) { casSetMsg('CAS No.를 입력해 주세요. 예: 79-01-6', 'err'); CAS_INPUT.focus(); return; }
+  if (!/^\d{2,7}-\d{2}-\d$/.test(cas)) { casSetMsg('CAS 형식이 올바르지 않아요. 예: 79-01-6 (2~7자리-2자리-1자리)', 'err'); return; }
+  if (!casChecksumOk(cas)) { casSetMsg('체크섬이 맞지 않아요 — 마지막 검증 숫자를 확인해 주세요. 예: 79-01-6', 'err'); return; }
+  CAS_INPUT.value = cas;
+  CAS_CLEAR.hidden = false;
+  casSetMsg('', '');
+  const seq = ++casSeq;
+  CAS_RESULT.innerHTML = `<div class="cas-loading"><span class="cas-spin" aria-hidden="true"></span><span>PubChem에서 <b style="color:var(--ink)">${esc(cas)}</b> 물질 정보를 조회하는 중…</span></div>`;
+  const propUrl = nm => `${PUBCHEM}/rest/pug/compound/name/${encodeURIComponent(nm)}/property/Title,IUPACName,MolecularFormula,MolecularWeight,ConnectivitySMILES/JSON`;
+  const o = { cas, terms: casTerms(cas, null, null) };
+  try {
+    let res = await casFetch(propUrl(cas));
+    let viaPrefix = false;
+    if (res.status === 404) { res = await casFetch(propUrl('CAS-' + cas)); viaPrefix = true; }
+    if (seq !== casSeq) return;
+    if (res.status === 404 || res.status === 400) {
+      o.matches = casMatches(o.terms);
+      casRenderAll(o);
+      return;
+    }
+    if (!res.ok) throw new Error('PubChem 응답 ' + res.status);
+    const pj = await casJson(res);
+    const prop = pj && pj.PropertyTable && pj.PropertyTable.Properties && pj.PropertyTable.Properties[0];
+    if (!prop || !prop.CID) { o.matches = casMatches(o.terms); casRenderAll(o); return; }
+    o.cid = prop.CID; o.prop = prop; o.viaPrefix = viaPrefix;
+    const both = await Promise.allSettled([
+      casFetch(`${PUBCHEM}/rest/pug/compound/cid/${prop.CID}/synonyms/JSON`),
+      casFetch(`${PUBCHEM}/rest/pug_view/data/compound/${prop.CID}/JSON?heading=GHS+Classification`),
+    ]);
+    if (seq !== casSeq) return;
+    const synRes = both[0], ghsRes = both[1];
+    let syns = [];
+    if (synRes.status === 'fulfilled' && synRes.value.ok) {
+      const sj = await casJson(synRes.value);
+      const info = (((sj || {}).InformationList || {}).Information || [{}])[0] || {};
+      syns = info.Synonym || [];
+    }
+    if (ghsRes.status === 'fulfilled' && ghsRes.value.ok) {
+      o.ghs = casGhsParse(await casJson(ghsRes.value));
+    }
+    o.syns = syns;
+    o.terms = casTerms(cas, prop, syns);
+    o.matches = casMatches(o.terms);
+    casRenderAll(o);
+  } catch (e) {
+    if (seq !== casSeq) return;
+    o.err = (e && e.name === 'AbortError') ? 'PubChem 응답 시간이 초과되었습니다.' : 'PubChem 조회 중 오류가 발생했습니다.';
+    o.terms = casTerms(cas, null, null);
+    o.matches = casMatches(o.terms);
+    casRenderAll(o);
+  }
+}
+document.getElementById('casGo').addEventListener('click', () => casLookup(CAS_INPUT.value));
+CAS_INPUT.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); casLookup(CAS_INPUT.value); } });
+CAS_INPUT.addEventListener('input', () => { CAS_CLEAR.hidden = !CAS_INPUT.value; });
+CAS_CLEAR.addEventListener('click', () => { CAS_INPUT.value = ''; CAS_CLEAR.hidden = true; casSetMsg('', ''); CAS_INPUT.focus(); });
+document.getElementById('casExamples').addEventListener('click', e => {
+  const b = e.target.closest('.cas-ex'); if (!b) return;
+  casLookup(b.dataset.cas);
+  CASVIEW.scrollTop = 0;
+});
+CAS_RESULT.addEventListener('click', e => {
+  const b = e.target.closest('[data-cascopy]'); if (!b) return;
+  const v = b.dataset.cascopy || '';
+  copyText(v).then(() => showToast('CAS 번호 ' + v + ' 복사 완료')).catch(() => showToast('복사에 실패했어요 — 번호를 길게 눌러 복사해 주세요'));
+});
+
+/* ── 상단 뷰 전환 (피드 ↔ 아카이브 ↔ 카드뉴스 ↔ 채용정보 ↔ Q&A ↔ 규제검색 ↔ 캘린더 ↔ MEETING PACK) ── */
 const CALVIEW = document.getElementById('view-calendar');
 const FEEDBAR = document.getElementById('feedbar');
 document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.view)));
-const VIEWS = ['feed','today','archive','cards','calendar','pack','jobs','qna'];
-/* 예전 해시(#all → 아카이브, #deck → PACK)도 그대로 동작한다. #today = 무료 전체보기 */
-const VIEW_ALIAS = { feed: 'feed', today: 'today', allstories: 'today', cover: 'today', archive: 'archive', all: 'archive', cards: 'cards', calendar: 'calendar', pack: 'pack', deck: 'pack', jobs: 'jobs', job: 'jobs', career: 'jobs', recruit: 'jobs', qna: 'qna', qa: 'qna', 'q&a': 'qna', faq: 'qna' };
+const VIEWS = ['feed','today','archive','cards','calendar','pack','jobs','qna','cas'];
+/* 예전 해시(#all → 아카이브, #deck → PACK)도 그대로 동작한다. #today = 무료 전체보기, #cas = CAS 규제검색 */
+const VIEW_ALIAS = { feed: 'feed', today: 'today', allstories: 'today', cover: 'today', archive: 'archive', all: 'archive', cards: 'cards', calendar: 'calendar', pack: 'pack', deck: 'pack', jobs: 'jobs', job: 'jobs', career: 'jobs', recruit: 'jobs', qna: 'qna', qa: 'qna', 'q&a': 'qna', faq: 'qna', cas: 'cas', chem: 'cas', chemical: 'cas', regulation: 'cas', 'cas-search': 'cas', cassearch: 'cas', '규제검색': 'cas' };
 function viewFromHash(){
   const h = String(location.hash || '').replace('#', '').toLowerCase();
   return VIEW_ALIAS[h] || 'feed';
@@ -1797,6 +2346,8 @@ function setView(view){
   JVIEW.classList.toggle('open', view === 'jobs');
   QVIEW.hidden = view !== 'qna';
   QVIEW.classList.toggle('open', view === 'qna');
+  CASVIEW.hidden = view !== 'cas';
+  CASVIEW.classList.toggle('open', view === 'cas');
   if (view === 'today') {
     TODAYVIEW.scrollTop = 0;
     if (!todayReady) renderToday();
@@ -1818,6 +2369,8 @@ function setView(view){
   } else if (view === 'qna') {
     QVIEW.scrollTop = 0;
     if (!qnaReady) renderQna();
+  } else if (view === 'cas') {
+    CASVIEW.scrollTop = 0;
   }
   if (view === 'feed') {
     if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);

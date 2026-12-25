@@ -2550,6 +2550,7 @@ function casSummaryTable(o){
    * K-REACH 통합자료실에 게시되는 「화학물질의 정보공개」 별표 1·2 엑셀에서 뽑은 스냅샷(kr.kreachDisclosure)을 쓴다. */
   const kd = kr && kr.kreachDisclosure ? kr.kreachDisclosure : null;
   const kdListUrl = (kd && kd.listUrl) || 'https://kreach.mcee.go.kr/repwrt/portal/materials/etcFormatList.do';
+  const kdSearchUrl = 'https://kreach.mcee.go.kr/repwrt/mttrInfoOpen/mttrInfoOpenList.do';
   const kdType = t => (t === '평가' ? '유해성평가결과(별표 2)' : (t === '기존' ? '유해성심사결과 · 기존화학물질' : '유해성심사결과 · 신규화학물질'));
   let krGhsBadge = wait;
   let krGhsBody = '<p class="cas-ghs-wait"><span class="cas-spin" aria-hidden="true"></span>K-REACH 정보공개 자료를 불러오는 중…</p>';
@@ -2569,12 +2570,12 @@ function casSummaryTable(o){
     krGhsBody = `
       ${kItems.slice(0, 2).map(kBlock).join('')}
       ${kMore}
-      <span class="cas-ksrc">출처: 기후에너지환경부 화학물질정보처리시스템 — <a href="${esc(kdListUrl)}" target="_blank" rel="noopener" style="color:var(--accent)">K-REACH 통합자료실 [정보공개]${kd.postedAt ? ' (' + esc(kd.postedAt) + ')' : ''} ↗</a> · ${esc(kd.publisher || '화학물질안전원')}${kd.notice ? ' · ' + esc(kd.notice) : ''} · 스냅샷 ${esc(kd.retrieved || '')}</span>
+      <span class="cas-ksrc">출처: 기후에너지환경부 화학물질정보처리시스템 — <a href="${esc(kdListUrl)}" target="_blank" rel="noopener" style="color:var(--accent)">K-REACH 통합자료실 [정보공개]${kd.postedAt ? ' (' + esc(kd.postedAt) + ')' : ''} ↗</a> · <a href="${kdSearchUrl}" target="_blank" rel="noopener" style="color:var(--accent)">화학물질 정보공개 물질검색 ↗</a> · ${esc(kd.publisher || '화학물질안전원')}${kd.notice ? ' · ' + esc(kd.notice) : ''} · 스냅샷 ${esc(kd.retrieved || '')}</span>
       <span class="cas-krmeta">※ 공개 엑셀(별표 1 유해성심사결과 · 별표 2 유해성평가결과)의 ‘분류 및 표시’ 원문 그대로이며, 이 파일에는 그림문자·신호어 컬럼이 따로 없습니다.</span>`;
     krGhsBadge = '<span class="cas-st ok">공식 · K-REACH 정보공개</span>';
   } else if (kd && kd.status === 'missing') {
     const kc = kd.counts || {};
-    krGhsBody = `<p class="cas-ghs-wait">K-REACH 정보공개 공개목록(유해성심사결과 신규 ${esc(String(kc.new || ''))}건 · 기존 ${esc(String(kc.existing || ''))}건, 유해성평가결과 ${esc(String(kc.evaluation || ''))}건, 기준 ${esc(kd.postedAt || '')})에 이 CAS가 없습니다 — 아직 유해성심사·평가 공개 대상이 아니거나 자료보호(총칭명)로 공개되지 않은 물질일 수 있습니다.</p><span class="cas-ksrc">출처: 기후에너지환경부 화학물질정보처리시스템 — <a href="${esc(kdListUrl)}" target="_blank" rel="noopener" style="color:var(--accent)">K-REACH 통합자료실 [정보공개] ↗</a> · 스냅샷 ${esc(kd.retrieved || '')}</span>`;
+    krGhsBody = `<p class="cas-ghs-wait">K-REACH 정보공개 공개목록(유해성심사결과 신규 ${esc(String(kc.new || ''))}건 · 기존 ${esc(String(kc.existing || ''))}건, 유해성평가결과 ${esc(String(kc.evaluation || ''))}건, 기준 ${esc(kd.postedAt || '')})에 이 CAS가 없습니다 — 아직 유해성심사·평가 공개 대상이 아니거나 자료보호(총칭명)로 공개되지 않은 물질일 수 있습니다.</p><span class="cas-ksrc">출처: 기후에너지환경부 화학물질정보처리시스템 — <a href="${esc(kdListUrl)}" target="_blank" rel="noopener" style="color:var(--accent)">K-REACH 통합자료실 [정보공개] ↗</a> · <a href="${kdSearchUrl}" target="_blank" rel="noopener" style="color:var(--accent)">화학물질 정보공개 물질검색 ↗</a> · 스냅샷 ${esc(kd.retrieved || '')}</span>`;
     krGhsBadge = '<span class="cas-st na">정보공개 목록 미수록</span>';
   } else if (kd && kd.status === 'unavailable') {
     krGhsBody = '<p class="cas-ghs-wait">K-REACH 정보공개 스냅샷을 불러오지 못했습니다.</p>';

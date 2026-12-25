@@ -2373,7 +2373,8 @@ function casGlJpRow(o, niteUrl){
   if (!j || j.status === 'wait') { row.v = esc('화심법(化審法) 특정화학물질·안위법(安衛法) 특화물/유기용제·PRTR 지정'); row.s = casGlBadge('wait'); return row; }
   if (j.status === 'missing') { row.v = 'NITE-CHRIP 검색 결과 없음 — 이 CAS의 일본 규제 정보가 등록되어 있지 않습니다'; row.s = casGlBadge('missing'); return row; }
   const secs = j.sections || [];
-  const chips = secs.map(s => casGlShort(s.t));
+  const chips = secs.slice(0, 9).map(s => casGlShort(s.t));
+  if (secs.length > 9) chips.push('+' + (secs.length - 9) + '건 (아래 상세 보기)');
   const det = secs.map(s => `<li><b>${esc(s.t)}</b>${(s.rows || []).map(r => `<span class="cas-krmeta">${esc(r[0])}: ${esc(r[1])}</span>`).join('')}</li>`).join('');
   row.v = `<b>${esc(j.nameJa || j.nameEn || '')}</b>${j.nameEn && j.nameJa ? ' · ' + esc(j.nameEn) : ''}${j.chripId ? `<span class="cas-krmeta">CHRIP_ID ${esc(j.chripId)}${j.formula ? ' · ' + esc(j.formula) : ''}</span>` : ''}${casGlChipRow(chips)}${secs.length ? `<details class="cas-more cas-krdet"><summary>일본 국내 법령 상세 보기 (${secs.length}건)</summary><ul class="cas-krlist">${det}</ul></details>` : ''}<span class="cas-ksrc">출처: NITE-CHRIP 공개 조회 · 실시간 조회</span>`;
   row.s = casGlBadge('live');

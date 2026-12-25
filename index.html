@@ -784,6 +784,22 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
 .cas-kdblk{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line-2)}
 .cas-kdblk:first-child{margin-top:0;padding-top:0;border-top:0}
 .cas-kdci b{font-weight:800;color:var(--ink);margin-right:2px}
+/* ── EU 5칸 구분(신규·기존·허가·금지/제한·SVHC) ── */
+.cas-eu5{display:flex;flex-direction:column;gap:4px;margin-top:5px}
+.cas-eu5row{display:flex;align-items:flex-start;gap:6px;border:1px solid var(--line-2);border-radius:9px;padding:4px 6px;background:var(--bg-2)}
+.cas-eu5row .k{flex:0 0 58px;font-weight:800;font-size:9.5px;line-height:1.3;color:var(--ink)}
+.cas-eu5row .k em{display:block;font-style:normal;font-weight:600;font-size:8px;color:var(--muted);font-family:var(--mono)}
+.cas-eu5st{display:inline-block;flex:0 0 auto;font-size:9px;font-weight:800;border-radius:999px;padding:1px 6px;border:1px solid var(--line-2);line-height:1.5;white-space:nowrap}
+.cas-eu5st.yes{color:#BEF264;border-color:color-mix(in srgb,#7ED957 55%,transparent);background:color-mix(in srgb,#7ED957 14%,transparent)}
+.cas-eu5st.no{color:var(--muted);background:var(--bg)}
+.cas-eu5st.unk{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 50%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.cas-eu5row .t{flex:1;min-width:0;font-size:9.5px;line-height:1.45;color:var(--ink-soft);overflow-wrap:anywhere}
+.cas-eu5row .t b{font-weight:800;color:var(--ink)}
+/* ── 고시명·반영일 메타 줄(공통 스키마) ── */
+.cas-noticemeta{display:block;font-size:9px;line-height:1.45;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.cas-noticemeta b{color:var(--ink-soft);font-weight:800}
+.cas-oshchip{border-color:color-mix(in srgb,var(--accent) 45%,var(--line-2))}
+.cas-oshchip b{font-weight:800;color:var(--ink);margin-right:2px}
 .cas-reqbtn{width:100%;justify-content:center;min-height:44px;font-size:13px;margin-top:10px}
 .cas-reqnote{font-size:10.5px;line-height:1.55;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
 .cas-askbox{display:block;width:100%;margin:6px 0 0;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--ink-soft);font:inherit;font-size:11.5px;line-height:1.5;padding:8px 9px;resize:none;-webkit-user-select:text;user-select:text}
@@ -796,6 +812,8 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
 @media (prefers-color-scheme:light){
   .cas-tag.auto{color:#2E7D32;background:rgba(126,217,87,.22);border-color:rgba(46,125,50,.4)}
   .cas-st.ok{color:#1B5E20;background:rgba(126,217,87,.25);border-color:rgba(27,94,32,.45)}
+  .cas-eu5st.yes{color:#1B5E20;background:rgba(126,217,87,.28);border-color:rgba(27,94,32,.45)}
+  .cas-eu5st.unk{color:#8A5A00;background:rgba(255,196,0,.14);border-color:rgba(138,90,0,.4)}
   .cas-signal.danger{color:#B3123A}
   .cas-signal.warning{color:#8A5A00}
   .nav-tab .newpill{color:#0B0407}
@@ -2378,49 +2396,59 @@ function casGlEuRow(o){
   const axN = (e.annexVI && e.annexVI.items) ? e.annexVI.items.length : 0;
   if (e.status === 'missing') {
     if (axN) {
-      row.v = `EU CLP 조화분류(Annex VI) 횖목 ${axN}건은 위 ② EU CLP 조화분류 참조 — NITE-CHRIP에 이 CAS 물질이 없어 REACH·SVHC·제한 목록은 확인하지 못했습니다. ECHA에서 직접 확인하세요.`;
+      row.v = `EU CLP 조화분류(Annex VI) 항목 ${axN}건은 위 ② EU CLP 조화분류 참조 — NITE-CHRIP에 이 CAS 물질이 없어 REACH·SVHC·제한 목록은 확인하지 못했습니다. ECHA에서 직접 확인하세요.`;
       row.s = casGlBadge('list');
       return row;
     }
     row.v = 'NITE-CHRIP에 이 CAS 물질이 없어 EU 목록을 불러오지 못했습니다 — ECHA에서 직접 확인하세요'; row.s = casGlBadge('wait'); return row;
   }
-  const parts = [], chips = [], det = [];
+  const cat = e.categories || null;
+  const parts = [];
   const nm = (e.registered && e.registered[0] && e.registered[0].name) || (e.clp && e.clp[0] && e.clp[0].name) || (e.ecInv && e.ecInv[0] && e.ecInv[0].name) || '';
-  if (nm) parts.push(`<b>${esc(nm)}</b>${e.ec ? ' · EC ' + esc(e.ec) : ''}`);
+  if (nm) parts.push(`<b>${esc(nm)}</b>${e.ec ? ' · EC ' + esc(e.ec) : ''}${cat && cat.ecSystem ? ' · ' + esc(cat.ecSystem) : ''}`);
   else if (e.ec) parts.push('EC ' + esc(e.ec));
+  const stCls = st => (st === '해당' ? 'yes' : (st === '미등재' ? 'no' : 'unk'));
+  if (cat && Array.isArray(cat.slots)) {
+    const slotRows = cat.slots.map(sl => {
+      let txt = '';
+      const items = sl.items || [];
+      if (sl.key === 'new' || sl.key === 'existing') {
+        txt = esc(sl.detail || '');
+      } else if (sl.key === 'authorisation') {
+        txt = items.length ? items.slice(0, 2).map(it => `<b>${esc(it.name || '')}</b>${it.reason ? ' · ' + esc(it.reason) : ''}${it.sunset ? ' · sunset ' + esc(it.sunset) : ''}`).join('<br>') + (items.length > 2 ? ` <span class="cas-krmeta">외 ${items.length - 2}건</span>` : '') : esc(sl.detail || 'NITE-CHRIP 수록 ECHA 목록에 없음');
+      } else if (sl.key === 'restriction') {
+        txt = items.length ? items.slice(0, 3).map(it => `<b>Annex XVII #${esc(it.entry || '')}</b>${it.substance ? ' · ' + esc(it.substance) : ''}${it.sub ? ' · ' + esc(it.sub) : ''}`).join('<br>') + (items.length > 3 ? ` <span class="cas-krmeta">외 ${items.length - 3}건</span>` : '') : esc(sl.detail || 'NITE-CHRIP 수록 ECHA 목록에 없음');
+      } else {
+        txt = items.length ? items.slice(0, 2).map(it => `<b>${esc(it.name || '')}</b>${it.date ? ' · 등재 ' + esc(it.date) : ''}${it.reason ? ' · ' + esc(it.reason) : ''}`).join('<br>') + (items.length > 2 ? ` <span class="cas-krmeta">외 ${items.length - 2}건</span>` : '') : esc(sl.detail || 'NITE-CHRIP 수록 ECHA 목록에 없음');
+      }
+      return `<div class="cas-eu5row"><span class="k">${esc(sl.label)}<em>${esc(sl.en || '')}</em></span><span class="cas-eu5st ${stCls(sl.status)}">${esc(sl.status)}</span><span class="t">${txt}</span></div>`;
+    }).join('');
+    parts.push(`<div class="cas-eu5" aria-label="EU 5개 구분">${slotRows}</div>`);
+    inp: {
+      const chips = [];
+      (e.clp || []).forEach(c => { if (c.index) chips.push('CLP 조화분류 ' + c.index); });
+      if ((e.registered || []).length) chips.push('REACH 등록');
+      if (axN) chips.push('조화분류 상세는 위 ② 참조');
+      if (chips.length) parts.push(casGlChipRow(chips));
+    }
+  } else {
+    const chips = [];
+    (e.svhc || []).forEach(s => chips.push((/Candidate/i.test(String(s.status || '')) ? 'SVHC 후보목록' : (/Authori[sz]ation/i.test(String(s.status || '')) ? 'Annex XIV 허가목록' : 'SVHC ' + (s.status || ''))) + (s.date ? ' ' + s.date : '') + (s.sunset ? ' sunset ' + s.sunset : '') + (s.reason ? ' · ' + s.reason : '')));
+    (e.restriction || []).forEach(r => { if (r.entry) chips.push('Annex XVII 제한 #' + r.entry); });
+    if (chips.length) parts.push(casGlChipRow(chips));
+  }
+  // 상세 펼치기 (원문 그대로)
+  const det = [];
   (e.svhc || []).forEach(s => {
     const st = String(s.status || '');
-    if (/Candidate/i.test(st)) {
-      chips.push('SVHC 후보목록' + (s.date ? ' ' + s.date : '') + (s.reason ? ' · ' + s.reason : ''));
-      det.push(`<li><b>SVHC Candidate List</b>${s.name ? ' · ' + esc(s.name) : ''}${s.reason ? ' · ' + esc(s.reason) : ''}${s.date ? ' · 수록 ' + esc(s.date) : ''}</li>`);
-    } else if (/Authori[sz]ation/i.test(st)) {
-      chips.push('Annex XIV 허가목록' + (s.sunset ? ' · sunset ' + s.sunset : '') + (s.reason ? ' · ' + s.reason : ''));
-      det.push(`<li><b>SVHC Authorisation List (Annex XIV)</b>${s.name ? ' · ' + esc(s.name) : ''}${s.reason ? ' · ' + esc(s.reason) : ''}${s.sunset ? ' · sunset ' + esc(s.sunset) : ''}</li>`);
-    } else {
-      chips.push('SVHC ' + (s.status || ''));
-      det.push(`<li><b>${esc(st || 'SVHC')}</b>${s.name ? ' · ' + esc(s.name) : ''}${s.reason ? ' · ' + esc(s.reason) : ''}</li>`);
-    }
+    det.push(`<li><b>${/Candidate/i.test(st) ? 'SVHC Candidate List' : (/Authori[sz]ation/i.test(st) ? 'SVHC Authorisation List (Annex XIV)' : esc(st || 'SVHC'))}</b>${s.name ? ' · ' + esc(s.name) : ''}${s.reason ? ' · ' + esc(s.reason) : ''}${s.date ? ' · 수록 ' + esc(s.date) : ''}${s.sunset ? ' · sunset ' + esc(s.sunset) : ''}</li>`);
   });
-  (e.restriction || []).forEach(r => {
-    if (r.entry) chips.push('Annex XVII 제한 #' + r.entry);
-    det.push(`<li><b>REACH 제한(Annex XVII) #${esc(r.entry || '')}</b>${r.substance ? ' · ' + esc(r.substance) : ''}${r.sub ? ' · ' + esc(r.sub) : ''}</li>`);
-  });
-  (e.clp || []).forEach(c => {
-    if (c.index) chips.push('CLP 조화분류 ' + c.index);
-    det.push(`<li><b>CLP 조화분류</b> · Index ${esc(c.index || '')} · ${esc(c.name || '')} — 신호어·그림문자·H코드 상세는 위 ② EU CLP 조화분류</li>`);
-  });
-  if (axN) chips.push('조화분류 상세는 위 ② 참조');
-  if ((e.registered || []).length) {
-    chips.push('REACH 등록');
-    (e.registered || []).forEach(r => det.push(`<li><b>REACH 등록물질</b> · EC ${esc(r.ec || '')} · ${esc(r.name || '')}</li>`));
-  }
-  if (!chips.length) {
-    parts.push('NITE-CHRIP이 수록한 EU REACH·CLP 목록에 이 CAS 없음(미수록)');
-  } else {
-    parts.push(casGlChipRow(chips));
-    parts.push(`<details class="cas-more cas-krdet"><summary>EU REACH·CLP 상세 보기 (${det.length}건)</summary><ul class="cas-krlist">${det.join('')}</ul></details>`);
-  }
-  parts.push('<span class="cas-ksrc">출처: NITE-CHRIP 수록 ECHA(REACH·CLP) 목록 · 공식 목록 기준 — ECHA 사이트 직접 호출은 차단(403)되어 NITE-CHRIP 경유</span>');
+  (e.restriction || []).forEach(r => det.push(`<li><b>REACH 제한(Annex XVII) #${esc(r.entry || '')}</b>${r.substance ? ' · ' + esc(r.substance) : ''}${r.sub ? ' · ' + esc(r.sub) : ''}${r.name ? ' · ' + esc(r.name) : ''}${r.cond ? ' · ' + esc(r.cond) : ''}</li>`));
+  (e.clp || []).forEach(c => det.push(`<li><b>CLP 조화분류</b> · Index ${esc(c.index || '')} · ${esc(c.name || '')} — 신호어·그림문자·H코드 상세는 위 ② EU CLP 조화분류</li>`));
+  (e.registered || []).forEach(r => det.push(`<li><b>REACH 등록물질</b> · EC ${esc(r.ec || '')} · ${esc(r.name || '')}</li>`));
+  (e.ecInv || []).forEach(r => det.push(`<li><b>EC Inventory</b> · EC ${esc(r.ec || '')} · ${esc(r.name || '')}</li>`));
+  if (det.length) parts.push(`<details class="cas-more cas-krdet"><summary>EU REACH·CLP 원문 상세 보기 (${det.length}건)</summary><ul class="cas-krlist">${det.join('')}</ul></details>`);
+  parts.push(`<span class="cas-ksrc">출처: NITE-CHRIP 수록 ECHA(REACH·CLP) 목록 · 공식 목록 기준 — ECHA 사이트 직접 호출은 차단(403)되어 NITE-CHRIP 경유 · 조회·DB 반영 ${esc(String((o.gl && o.gl.checkedAt) || '').slice(0, 10))}</span>`);
   row.v = parts.join('');
   row.s = casGlBadge('list');
   return row;
@@ -2526,16 +2554,51 @@ function casSummaryTable(o){
   const bek = kr && kr.keco, bko = kr && kr.kosha;
   let krV = '기존화학물질·인체/생태 유해성·사고대비·제한·금지·허가·중점관리물질 지정 여부';
   let krS = wait;
-  if (bek && bek.ok && (bek.items || []).length) {
+  /* ① 기준 = K-REACH 화학물질통합검색 '전체 물질 엑셀' 스냅샷(kr.ketchup — kreach.mcee.go.kr 빈 검색어 [검색]→[엑셀])
+   * ② 교차·보강 = 한국환경공단 15149420 실시간(규제유형별 고시일자·고시번호 — 엑셀에 없는 정보) */
+  const ku = kr && kr.ketchup ? kr.ketchup : null;
+  const kcu = ku && ku.entry ? ku.entry : null;
+  const kn = (ku && ku.latestNotice) || {};
+  const bekIt = bek && bek.ok && (bek.items || []).length ? bek.items[0] : null;
+  const bekTl = bekIt && Array.isArray(bekIt.typeList) ? bekIt.typeList : [];
+  const findT = re => bekTl.find(t => re.test(String(t.sbstnClsfTypeNm || '')));
+  const tSub = (t, extra) => {
+    if (!t) return '';
+    return [t.ancmntInfo || '', t.ancmntYmd && String(t.ancmntYmd).trim() ? casKrDate(t.ancmntYmd) : '', extra || ''].filter(Boolean).join(' · ');
+  };
+  const kNotice = (ku && ku.status === 'official')
+    ? `<span class="cas-noticemeta"><b>최신 고시</b> ${esc(kn.noticeNo || '')}${kn.title ? ' ' + esc(String(kn.title).replace(/^\([^)]*\)/, '').trim()) : ''}${kn.postedAt ? ' · 발령 ' + esc(kn.postedAt) : ''}${kn.effectiveFrom ? ' · 시행 ' + esc(kn.effectiveFrom) : ''}${ku.retrieved ? ' · DB 반영 ' + esc(ku.retrieved) : ''}</span>`
+    : '';
+  if (kcu) {
+    const kchips = [];
+    const kc = (label, code, sub) => `<span class="cas-krchip">${esc(label)}${code ? ' <i>' + esc(code) + '</i>' : ''}${sub ? '<span class="d">' + esc(sub) + '</span>' : ''}</span>`;
+    if (kcu.ke) kchips.push(kc('기존화학물질', kcu.ke, ''));
+    if (kcu.hz) {
+      const hm = /^(.*?)(\d{2,4}-\d-\d+.*)$/.exec(kcu.hz);
+      const t = findT(/인체등유해성/);
+      kchips.push(kc('인체등유해성물질', hm ? hm[2] : kcu.hz, hm && hm[1] ? hm[1] + (t && t.contInfo ? ' · ' + t.contInfo : '') + (t ? ' · ' + tSub(t) : '') : tSub(t, t && t.contInfo ? t.contInfo : '')));
+    }
+    if (kcu.ac) { const t = findT(/사고대비/); kchips.push(kc('사고대비물질', kcu.ac, t ? tSub(t, t.contInfo || '') : '')); }
+    if (kcu.rs) { const t = findT(/제한|금지|허가/); kchips.push(kc('제한·금지·허가물질', kcu.rs, t ? tSub(t, t.contInfo || '') : '')); }
+    if (kcu.pr) { const t = findT(/중점/); kchips.push(kc('중점관리물질', kcu.pr, t ? tSub(t, t.excpInfo || '') : '')); }
+    if (kcu.po) kchips.push(kc('잔류성오염물질', kcu.po, ''));
+    if (kcu.rg) { const t = findT(/등록대상/); kchips.push(kc('등록대상기존화학물질', kcu.rg, t ? tSub(t, '') : '')); }
+    const nmKr = bekIt ? (bekIt.sbstnNmKor || bekIt.sbstnNmEng || '') : '';
+    const metaKr = [kcu.ke ? 'KE ' + kcu.ke : '', kcu.ex ? '기존물질여부 ' + kcu.ex : '', bekIt && bekIt.sbstnId ? '물질ID ' + bekIt.sbstnId : ''].filter(Boolean).map(esc).join(' · ');
+    const det = bekTl.map(t => `<li><b>${esc(t.sbstnClsfTypeNm || '')}</b>${t.unqNo ? ' · ' + esc(t.unqNo) : ''}${t.contInfo ? ' · ' + esc(t.contInfo) : ''}${t.excpInfo ? ' · ' + esc(t.excpInfo) : ''}${t.ancmntYmd ? ' · 고시 ' + esc(casKrDate(t.ancmntYmd)) : ''}${t.ancmntInfo ? ' (' + esc(t.ancmntInfo) + ')' : ''}</li>`).join('');
+    krV = `${nmKr ? `<b>${esc(nmKr)}</b>` : ''}${metaKr ? `<span class="cas-krmeta">${metaKr}</span>` : ''}${kNotice}<div class="cas-krchips">${kchips.join('')}</div>${kcu.mx ? `<details class="cas-more cas-krdet"><summary>유해특성분류 및 혼합물 함량기준(%) 원문 보기</summary><ul class="cas-krlist"><li>${esc(kcu.mx)}</li></ul></details>` : ''}${bekTl.length ? `<details class="cas-more cas-krdet"><summary>규제유형별 지정 근거·고시일자 보기 (15149420 실시간 · ${bekTl.length}건)</summary><ul class="cas-krlist">${det}</ul></details>` : ''}<span class="cas-ksrc">출처: K-REACH 화학물질통합검색 전체 물질 엑셀(<a href="${esc((ku && ku.siteUrl) || 'https://kreach.mcee.go.kr/repwrt/mttr/kr/mttrList.do')}" target="_blank" rel="noopener" style="color:var(--accent)">kreach.mcee.go.kr</a> · ${esc((ku && ku.fileName) || '')} · 다운로드·반영 ${esc((ku && ku.retrieved) || '')} · 전체 ${esc(String((ku && ku.counts && ku.counts.rows) || ''))}행 중 규제유형 ${esc(String((ku && ku.counts && ku.counts.anyType) || ''))}종) + 한국환경공단 화학물질 정보(15149420) · 실시간 조회</span>`;
+    krS = '<span class="cas-st ok">공식 · K-REACH 엑셀</span>';
+  } else if (bek && bek.ok && (bek.items || []).length) {
     const it = bek.items[0];
     const tl = Array.isArray(it.typeList) ? it.typeList : [];
     const chips = tl.map(t => {
       const detail = String(t.contInfo || t.excpInfo || '').trim();
-      return `<span class="cas-krchip">${esc(t.sbstnClsfTypeNm || '')}${t.unqNo ? ' <i>' + esc(t.unqNo) + '</i>' : ''}${detail ? '<span class="d">' + esc(detail) + '</span>' : ''}</span>`;
+      return `<span class="cas-krchip">${esc(t.sbstnClsfTypeNm || '')}${t.unqNo ? ' <i>' + esc(t.unqNo) + '</i>' : ''}${detail ? '<span class="d">' + esc(detail) + '</span>' : ''}${t.ancmntInfo ? '<span class="d">' + esc(t.ancmntInfo) + (t.ancmntYmd && String(t.ancmntYmd).trim() ? ' · ' + esc(casKrDate(t.ancmntYmd)) : '') + '</span>' : ''}</span>`;
     }).join('');
     const det = tl.map(t => `<li><b>${esc(t.sbstnClsfTypeNm || '')}</b>${t.unqNo ? ' · ' + esc(t.unqNo) : ''}${t.contInfo ? ' · ' + esc(t.contInfo) : ''}${t.excpInfo ? ' · ' + esc(t.excpInfo) : ''}${t.ancmntYmd ? ' · 고시 ' + esc(casKrDate(t.ancmntYmd)) : ''}${t.ancmntInfo ? ' (' + esc(t.ancmntInfo) + ')' : ''}</li>`).join('');
     const meta = [it.korexst ? 'KE ' + it.korexst : '', it.mlcfrm || '', it.mlcwgt ? 'MW ' + it.mlcwgt : '', it.sbstnId ? '물질ID ' + it.sbstnId : ''].filter(Boolean).map(esc).join(' · ');
-    krV = `<b>${esc(it.sbstnNmKor || it.sbstnNmEng || '')}</b>${it.sbstnNmEng && it.sbstnNmEng !== it.sbstnNmKor ? ' · ' + esc(it.sbstnNmEng) : ''}${meta ? `<span class="cas-krmeta">${meta}</span>` : ''}<div class="cas-krchips">${chips}</div>${tl.length ? `<details class="cas-more cas-krdet"><summary>지정 근거·고시 보기 (${tl.length}건)</summary><ul class="cas-krlist">${det}</ul></details>` : ''}<span class="cas-ksrc">출처: 한국환경공단 화학물질 정보(15149420) · 실시간 조회</span>`;
+    const missNote = ku && ku.status === 'missing' ? `<span class="cas-noticemeta">K-REACH 전체 물질 엑셀(${esc((ku.fileName) || '')} · ${esc((ku.retrieved) || '')} 반영)의 규제유형(${esc(String((ku.counts && ku.counts.anyType) || ''))}종)에는 이 CAS가 없어 — 15149420 실시간 조회 결과를 표시합니다.</span>` : '';
+    krV = `<b>${esc(it.sbstnNmKor || it.sbstnNmEng || '')}</b>${it.sbstnNmEng && it.sbstnNmEng !== it.sbstnNmKor ? ' · ' + esc(it.sbstnNmEng) : ''}${meta ? `<span class="cas-krmeta">${meta}</span>` : ''}${missNote}<div class="cas-krchips">${chips}</div>${tl.length ? `<details class="cas-more cas-krdet"><summary>지정 근거·고시 보기 (${tl.length}건)</summary><ul class="cas-krlist">${det}</ul></details>` : ''}<span class="cas-ksrc">출처: 한국환경공단 화학물질 정보(15149420) · 실시간 조회</span>`;
     krS = ok;
   } else if (bek && bek.ok) {
     krV = '환경공단 화학물질정보에서 이 CAS를 찾지 못했습니다(미등재 또는 CAS 표기 차이)';
@@ -2570,6 +2633,7 @@ function casSummaryTable(o){
     krGhsBody = `
       ${kItems.slice(0, 2).map(kBlock).join('')}
       ${kMore}
+      <span class="cas-noticemeta"><b>최신 고시</b> ${esc(kd.notice || '')}${kd.postedAt ? ' · 게시 ' + esc(kd.postedAt) : ''}${kd.retrieved ? ' · DB 반영 ' + esc(kd.retrieved) : ''}</span>
       <span class="cas-ksrc">출처: 기후에너지환경부 화학물질정보처리시스템 — <a href="${esc(kdListUrl)}" target="_blank" rel="noopener" style="color:var(--accent)">K-REACH 통합자료실 [정보공개]${kd.postedAt ? ' (' + esc(kd.postedAt) + ')' : ''} ↗</a> · <a href="${kdSearchUrl}" target="_blank" rel="noopener" style="color:var(--accent)">화학물질 정보공개 물질검색 ↗</a> · ${esc(kd.publisher || '화학물질안전원')}${kd.notice ? ' · ' + esc(kd.notice) : ''} · 스냅샷 ${esc(kd.retrieved || '')}</span>
       <span class="cas-krmeta">※ 공개 엑셀(별표 1 유해성심사결과 · 별표 2 유해성평가결과)의 ‘분류 및 표시’ 원문 그대로이며, 이 파일에는 그림문자·신호어 컬럼이 따로 없습니다.</span>`;
     krGhsBadge = '<span class="cas-st ok">공식 · K-REACH 정보공개</span>';
@@ -2609,6 +2673,7 @@ function casSummaryTable(o){
         ${clsChips ? `<div class="cas-ghs-lbl">분류 (Classification)</div><div class="cas-krchips">${clsChips}</div>` : ''}
         ${hChips ? `<div class="cas-ghs-lbl">H 코드 (Hazard statement)</div><div class="cas-krchips">${hChips}</div>` : ''}
         ${extras.length ? `<details class="cas-more cas-krdet"><summary>보충 문구·농도한계·Notes 보기 (${extras.length}건)</summary><ul class="cas-krlist">${extras.join('')}</ul></details>` : ''}
+        <span class="cas-noticemeta"><b>최신 고시</b> EU CLP 통합본 CELEX ${esc(ax.celex || '')} · 시행 ${esc((() => { const m = /-(\d{4})(\d{2})(\d{2})$/.exec(String(ax.celex || '')); return m ? m[1] + '-' + m[2] + '-' + m[3] : ''; })())} · DB 반영 ${esc(ax.retrieved || '')}</span>
         <span class="cas-ksrc">출처: <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02008R1272-20260701" target="_blank" rel="noopener" style="color:var(--accent)">EU CLP 통합본 CELEX ${esc(ax.celex || '')} ↗</a> Annex VI Part 3 (조화분류) · EU 출판청 CELLAR${ax.retrieved ? ' · 스냅샷 ' + esc(ax.retrieved) : ''}${ax.matchedBy === 'index' ? ' · CLP Index로 매칭' : ''}</span>`;
       euClpBadge = '<span class="cas-st ok">공식 · Annex VI</span>';
     } else if (ax.status === 'unavailable') {
@@ -2625,7 +2690,28 @@ function casSummaryTable(o){
   if (bko && bko.ok && (bko.items || []).length) {
     const k1 = bko.items[0];
     const kmeta = [k1.keNo ? 'KE ' + k1.keNo : '', k1.enNo ? 'EN ' + k1.enNo : '', k1.unNo ? 'UN ' + k1.unNo : '', k1.chemId ? 'chemId ' + k1.chemId : '', k1.lastDate ? '최종 갱신 ' + k1.lastDate : ''].filter(Boolean).map(esc).join(' · ');
-    koV = `<b>${esc(k1.chemNameKor || '')}</b>${kmeta ? `<span class="cas-krmeta">${kmeta}</span>` : ''}<span class="cas-ksrc">출처: 한국산업안전보건공단 MSDS 조회(15157612) · 실시간 조회</span>`;
+    const d15 = bko.detail15;
+    const chkDate = kr && kr.checkedAt ? String(kr.checkedAt).slice(0, 10) : '';
+    let oshChips = '', otherBlocks = '', d15det = '', d15note = '';
+    if (d15 && d15.ok && (d15.items || []).length) {
+      const its = d15.items;
+      const lv1 = its.filter(x => x.lev === 1);
+      const osh = lv1.find(x => /산업안전보건법/.test(x.name || ''));
+      const oshItems = osh && osh.detail ? osh.detail.split('|').map(s => s.trim()).filter(Boolean) : [];
+      const oshList = oshItems.length ? oshItems : ['해당없음'];
+      oshChips = `<div class="cas-ghs-lbl">산업안전보건법에 의한 규제</div><div class="cas-krchips">${oshList.map(x => `<span class="cas-krchip cas-oshchip"><b>산안법</b> ${esc(x)}</span>`).join('')}</div>`;
+      const others = lv1.filter(x => x !== osh);
+      if (others.length) otherBlocks = `<details class="cas-more cas-krdet"><summary>다른 국내 법률 규제 보기 (${others.length}개 법률)</summary><ul class="cas-krlist">${others.map(x => `<li><b>${esc(x.name || '')}</b>${x.detail ? ' · ' + esc(x.detail) : ''}</li>`).join('')}</ul></details>`;
+      const li = its.map(x => `<li>${'– '.repeat(Math.max(0, (x.lev || 1) - 1))}<b>${esc(x.name || '')}</b>${x.code ? ' <i>' + esc(x.code) + '</i>' : ''}${x.detail ? ' — ' + esc(x.detail) : ''}</li>`).join('');
+      d15det = `<details class="cas-more cas-krdet"><summary>15. 법적 규제현황 전체 보기 (${its.length}항목 원문)</summary><ul class="cas-krlist">${li}</ul></details>`;
+      d15note = `<span class="cas-noticemeta"><b>최신 고시·반영일</b> 공단 MSDS 15. 법적 규제현황(getChemDetail151) — 산업안전보건법 규제는 「화학물질의 분류·표시 및 MSDS에 관한 기준」(고용노동부고시) 등에 따른 항목 그대로 · MSDS 최종 갱신 ${esc(k1.lastDate || '')} · DB 반영(조회) ${esc(chkDate)}</span>`;
+    } else if (d15 && d15.error) {
+      d15note = `<span class="cas-noticemeta">15. 법적 규제현황(getChemDetail151) 조회 실패 — ${esc(d15.error)} · MSDS 최종 갱신 ${esc(k1.lastDate || '')} · DB 반영(조회) ${esc(chkDate)}</span>`;
+    } else {
+      d15note = `<span class="cas-noticemeta">MSDS 최종 갱신 ${esc(k1.lastDate || '')} · DB 반영(조회) ${esc(chkDate)}</span>`;
+    }
+    const d15url = (d15 && d15.url) || ('https://msds.kosha.or.kr/MSDSInfo/kcic/msdsdetail.do?chem_id=' + encodeURIComponent(k1.chemId || '') + '&viewType=msds');
+    koV = `<b>${esc(k1.chemNameKor || '')}</b>${kmeta ? `<span class="cas-krmeta">${kmeta}</span>` : ''}${d15note}${oshChips}${otherBlocks}${d15det}<span class="cas-ksrc">출처: 한국산업안전보건공단 MSDS 조회(15157612${d15 && d15.ok ? ' getChemDetail151' : ''}) · 실시간 조회 — <a href="${esc(d15url)}" target="_blank" rel="noopener" style="color:var(--accent)">KOSHA MSDS 15. 법적 규제현황 원문 ↗</a></span>`;
     koS = ok;
   } else if (bko && bko.ok) {
     koV = 'KOSHA MSDS에서 이 CAS를 찾지 못했습니다';
@@ -2649,15 +2735,15 @@ function casSummaryTable(o){
     </div>
   </td></tr>`;
   const ghsRows = ghsRow('①', '한국 공식 GHS', 'K-REACH 정보공개 · 화학물질정보처리시스템 통합자료실(화평법 제42조) · 화학물질안전원' + (kd && kd.postedAt ? ' · 기준 ' + kd.postedAt : ''), krGhsBadge, krGhsBody)
-    + ghsRow('②', 'EU CLP 조화분류', 'CLP Annex VI Part 3 · Harmonised classification and labelling · Regulation (EC) No 1272/2008', euClpBadge, euClpBody);
+    + ghsRow('②', 'EU CLP 조화분류', 'CLP Annex VI Part 3 · Harmonised classification and labelling · Regulation (EC) No 1272/2008' + (ax && ax.celex ? ' · CELEX ' + ax.celex : '') + (ax && ax.retrieved ? ' · DB 반영 ' + ax.retrieved : ''), euClpBadge, euClpBody);
 
   const firstRows = [
     ['🧪', '물질 기본정보', 'PubChem 실시간', r1v, r1s],
     ['🍒', 'Cherry 기사 매칭', '아카이브+오늘의 뉴스', `아카이브·오늘의 뉴스에서 <b>${m}건</b> 매칭`, '<span class="cas-st ok">실시간 매칭</span>'],
   ].map(r => `<tr><th scope="row"><span class="fl" aria-hidden="true">${r[0]}</span><b>${esc(r[1])}</b><span class="sub">${esc(r[2])}</span></th><td><span class="v">${r[3]}</span></td><td>${r[4]}</td></tr>`).join('');
   const countries = [
-    { fl: casCc('kr'), nm: '한국 · K-REACH', sub: '화평법·화관법 · 환경공단(15149420)', v: krV, s: krS, lk: kreachUrl, lt: '화학물질정보처리시스템에서 보기 ↗' },
-    { fl: casCc('kr'), nm: '한국 · 산안법 MSDS', sub: 'KOSHA(15157612)', v: koV, s: koS, lk: koshaUrl, lt: 'KOSHA MSDS 검색결과 ↗' },
+    { fl: casCc('kr'), nm: '한국 · K-REACH', sub: '화평법·화관법 · K-REACH 통합검색 엑셀 + 환경공단(15149420)', v: krV, s: krS, lk: kreachUrl, lt: '화학물질정보처리시스템에서 보기 ↗' },
+    { fl: casCc('kr'), nm: '한국 · 산안법 MSDS', sub: 'KOSHA(15157612) · 15. 법적 규제현황', v: koV, s: koS, lk: koshaUrl, lt: 'KOSHA MSDS 검색결과 ↗' },
     casGlEuRow(o),
     casGlUsRow(o, enc),
     casGlJpRow(o, niteUrl),

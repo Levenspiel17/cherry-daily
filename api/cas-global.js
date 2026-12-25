@@ -462,6 +462,57 @@ function buildCn(parsed) {
   return out;
 }
 
+/* ── EU 5개 구분 슬롯 (신규 · 기존 · 허가 · 금지/제한 · SVHC) ──────────
+ * NITE-CHRIP 이 수록한 ECHA 목록(REACH 登録物質 · 高懸念物質(SVHC·Authorisation List) ·
+ * 制限物質(Annex XVII) · EC Inventory)과 EC 번호 체계로만 판정한다.
+ * EC 번호 체계: 2xx·3xx = EINECS(완제 기존화학물질), 4xx = ELINCS(신규 신고물질), 5xx = NLP.
+ * EC 번호가 없거나 1xx·6xx~9xx 면 '미확인' — 추측하지 않는다. */
+function ecSystemOf(ec) {
+  const m = /^(\d)\d{2}-\d{3}-\d$/.exec(String(ec || '').trim());
+  if (!m) return '';
+  if (m[1] === '2' || m[1] === '3') return 'EINECS';
+  if (m[1] === '4') return 'ELINCS';
+  if (m[1] === '5') return 'NLP';
+  return '';
+}
+function buildEuCategories(eu) {
+  const loaded = eu && eu.status === 'list';
+  const ec = String((eu && eu.ec) || '').trim();
+  const sys = ecSystemOf(ec);
+  const registered = (eu && eu.registered) || [];
+  const reachReg = registered.length > 0;
+  const svhcAll = (eu && eu.svhc) || [];
+  const auth = svhcAll.filter((x) => /authoris|authoriz|허가/i.test(String(x.status || '')));
+  const cand = svhcAll.filter((x) => /candidate|후보/i.test(String(x.status || '')));
+  const restr = (eu && eu.restriction) || [];
+  const regText = loaded || reachReg
+    ? (reachReg ? ('REACH 등록물질 — NITE-CHRIP 수록(' + registered.map((x) => x.ec || x.name).slice(0, 2).join(', ') + ')') : 'REACH 등록물질 목록에 없음')
+    : 'REACH 등록 여부 미확인';
+  const newSlot = { key: 'new', label: '신규', en: 'New', status: '미확인', ecSystem: sys, ec: ec,
+    detail: 'EC 번호 체계: ' + (sys || '확인 불가') + ' · ' + regText, items: [] };
+  const exSlot = { key: 'existing', label: '기존', en: 'Existing', status: '미확인', ecSystem: sys, ec: ec,
+    detail: 'EC 번호 체계: ' + (sys || '확인 불가') + ' · ' + regText, items: [] };
+  if (sys === 'ELINCS') {
+    newSlot.status = '해당'; newSlot.detail = 'EC ' + ec + ' — ELINCS(4xx, 신규화학물질 신고목록) · ' + regText;
+    exSlot.status = '미등재'; exSlot.detail = 'EC ' + ec + ' — ELINCS(신규) 이므로 EINECS 기존화학물질 아님 · ' + regText;
+  } else if (sys === 'EINECS') {
+    exSlot.status = '해당'; exSlot.detail = 'EC ' + ec + ' — EINECS(2xx·3xx, 기존화학물질) · ' + regText;
+    newSlot.status = '미등재'; newSlot.detail = 'EC ' + ec + ' — EINECS(기존) 이므로 ELINCS 신규화학물질 아님 · ' + regText;
+  } else if (sys === 'NLP') {
+    exSlot.status = '해당'; exSlot.detail = 'EC ' + ec + ' — NLP(5xx, No Longer Polymer) · ' + regText;
+    newSlot.status = '미등재'; newSlot.detail = 'EC ' + ec + ' — NLP(5xx) 이므로 ELINCS 신규화학물질 아님 · ' + regText;
+  } else {
+    newSlot.detail = 'EC 번호 없음/형식 미확인 — 신규·기존 구분 미확인 · ' + regText;
+    exSlot.detail = newSlot.detail;
+  }
+  const listNote = loaded ? '' : 'NITE-CHRIP EU 목록을 이번 응답에서 받지 못함';
+  const authSlot = { key: 'authorisation', label: '허가', en: 'Annex XIV', status: loaded ? (auth.length ? '해당' : '미등재') : '미확인', items: auth.map((x) => ({ name: x.name || '', ec: x.ec || '', reason: x.reason || '', sunset: x.sunset || '', status: x.status || '' })) };
+  const restrSlot = { key: 'restriction', label: '금지/제한', en: 'Annex XVII', status: loaded ? (restr.length ? '해당' : '미등재') : '미확인', items: restr.map((x) => ({ entry: x.entry || '', substance: x.substance || '', name: x.name || '', sub: x.sub || '', cond: x.cond || '', ec: x.ec || '' })) };
+  const svhcSlot = { key: 'svhc', label: 'SVHC', en: 'Candidate List', status: loaded ? (cand.length ? '해당' : '미등재') : '미확인', items: cand.map((x) => ({ name: x.name || '', ec: x.ec || '', reason: x.reason || '', date: x.date || '', status: x.status || '' })) };
+  if (!loaded) { authSlot.detail = listNote; restrSlot.detail = listNote; svhcSlot.detail = listNote; }
+  return { ec: ec, ecSystem: sys, reachRegistered: reachReg, slots: [newSlot, exSlot, authSlot, restrSlot, svhcSlot] };
+}
+
 /* ── 조립 ─────────────────────────────────────────────── */
 function kstNow() {
   return new Date(Date.now() + 9 * 3600 * 1000).toISOString().replace(/\.\d{3}Z$/, '+09:00');
@@ -499,6 +550,8 @@ function buildResponse(cas, nite, srs, opts) {
   }
   // EU CLP 조화분류(Annex VI) — NITE-CHRIP EU 목록과 별개로 CAS(또는 CLP Index)로 직접 조회
   eu.annexVI = lookupAnnex6(cas, eu.clp);
+  eu.categories = buildEuCategories(eu);
+  eu.categories.updatedAt = kstNow();
 
   // 일본 — NITE-CHRIP 실시간 공개 조회
   const jp = { status: 'wait', chripId: '', nameJa: '', nameEn: '', formula: '', count: 0, sections: [] };

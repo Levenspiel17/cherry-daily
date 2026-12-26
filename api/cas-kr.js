@@ -40,6 +40,32 @@ try { KREACH_DISC = require('./kreach-disclosure.json'); } catch (e) { KREACH_DI
 let KETCHUP = null;
 try { KETCHUP = require('./ketchup-regulations.json'); } catch (e) { KETCHUP = null; }
 
+/* ── 한국 환경매체법 별표 물질목록 DB (대기·물·토양·폐기물·악취·잔류성·지하수·환경보건) ──
+ * chem-newsletter/scripts/build_kr_env_media.py 가 국가법령정보센터(law.go.kr) 별표 원문에서
+ * 뽑아 api/kr-env-media-data.json 에 저장한다. 0원·공개 원문만. */
+let KR_ENV = null;
+try { KR_ENV = require('./kr-env-media-data.json'); } catch (e) { KR_ENV = null; }
+
+function envMediaLookup(cas) {
+  const meta = (KR_ENV && KR_ENV.meta) || {};
+  const out = {
+    status: 'unavailable',
+    title: meta.title || '',
+    retrieved: meta.retrieved_at || '',
+    db_reflected_at: meta.db_reflected_at || '',
+    counts: meta.counts || {},
+    matches: [],
+    group_matches: [],
+  };
+  if (!KR_ENV || !KR_ENV.by_cas) return out;
+  const m = KR_ENV.by_cas[cas] || [];
+  const g = (KR_ENV.by_rep_cas || {})[cas] || [];
+  out.matches = m.slice(0, 40);
+  out.group_matches = g.slice(0, 40);
+  out.status = (m.length || g.length) ? 'matched' : 'missing';
+  return out;
+}
+
 function ketchupLookup(cas) {
   const meta = (KETCHUP && KETCHUP.meta) || {};
   const out = {
@@ -279,5 +305,6 @@ module.exports = async function handler(req, res) {
   const kreachDisclosure = kreachDisclosureLookup(cas);
   const ketchup = ketchupLookup(cas);
   const ghs = { ok: false, excluded: true, error: 'excluded-15149423', items: [] };
-  res.status(200).json({ cas, checkedAt: kstNow(), ketchup, keco, kreachDisclosure, ghs, kosha });
+  const envMedia = envMediaLookup(cas);   // 한국 환경매체법(대기·물·토양·폐기물·악취 등) 별표 매칭
+  res.status(200).json({ cas, checkedAt: kstNow(), ketchup, keco, kreachDisclosure, ghs, kosha, envMedia });
 };

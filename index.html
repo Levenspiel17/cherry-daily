@@ -964,7 +964,7 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
     <div class="a-wrap">
       <div class="a-eyebrow"><picture><source media="(prefers-color-scheme:light)" srcset="brand/rpc17-logo-compact-light.png"><img class="eyebrowlogo" src="brand/rpc17-logo-compact-dark.png" alt="RPC17"></picture>RPC1 : Cherry — CAS SEARCH<span class="subpill-lg free">무료</span></div>
       <h1 class="a-title">화학물질 <em>전세계 규제 검색</em></h1>
-      <p class="a-lead">어떤 CAS No.든 넣으면 <b>물질 기본정보</b>(PubChem)와 <b>GHS 분류</b>를 <b>① 한국 공식(K-REACH 정보공개 — 화학물질정보처리시스템 통합자료실 공개 엑셀, 화학물질안전원)</b> → <b>② EU CLP 조화분류(Annex VI, EU 통합본)</b> 순서로 먼저, <b>Cherry에 쌓인 관련 기사</b>, 그리고 <b>한눈에 보는 전세계 규제 요약 표</b>(한국 K-REACH — <b>한국환경공단 공공데이터 OpenAPI 실시간 조회</b>, 산안법 KOSHA MSDS · <b>미국 EPA SRS 실시간 조회</b> · <b>일본 NITE-CHRIP 실시간 조회(법령·카테고리 한국어 병기)</b>, EU는 <b>NITE-CHRIP 수록 ECHA 공식 목록 + CLP Annex VI</b>, 중국은 <b>MEE·MEM·공안부 공식 고시 목록 DB 7종</b>)를 한 화면에 보여 줍니다. PubChem GHS는 <b>참고(법규 기준 아님)</b>로 아래에 따로 표시합니다. 숫자만 넣어도(<b>79016</b>) CAS 형식으로 자동 정리하고, 체크섬까지 검증합니다.</p>
+      <p class="a-lead">어떤 CAS No.든 넣으면 <b>물질 기본정보</b>(PubChem)와 <b>GHS 분류</b>를 <b>① 한국 공식(K-REACH 정보공개 — 화학물질정보처리시스템 통합자료실 공개 엑셀, 화학물질안전원)</b> → <b>② EU CLP 조화분류(Annex VI, EU 통합본)</b> 순서로 먼저, <b>Cherry에 쌓인 관련 기사</b>, 그리고 <b>한눈에 보는 전세계 규제 요약 표</b>(한국 K-REACH — <b>한국환경공단 공공데이터 OpenAPI 실시간 조회</b>, 산안법 KOSHA MSDS · <b>한국 환경매체법(대기·물·토양·폐기물·악취) 별표 물질목록 DB</b> · <b>미국 EPA SRS 실시간 조회</b> · <b>일본 NITE-CHRIP 실시간 조회(법령·카테고리 한국어 병기)</b>, EU는 <b>NITE-CHRIP 수록 ECHA 공식 목록 + CLP Annex VI</b>, 중국은 <b>MEE·MEM·공안부 공식 고시 목록 DB 7종</b>)를 한 화면에 보여 줍니다. PubChem GHS는 <b>참고(법규 기준 아님)</b>로 아래에 따로 표시합니다. 숫자만 넣어도(<b>79016</b>) CAS 형식으로 자동 정리하고, 체크섬까지 검증합니다.</p>
 
       <div class="cas-searchrow">
         <div class="a-search">
@@ -986,8 +986,9 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
         <button class="cas-ex" type="button" data-cas="75-09-2"><b>75-09-2</b> 디클로로메탄</button>
       </div>
       <div id="casResult" aria-live="polite"></div>
+      <div id="casEnvMediaPanel" class="cas-card cas-noticedb-panel" aria-live="polite"></div>
       <div id="casNoticeDbPanel" class="cas-card cas-noticedb-panel" aria-live="polite"></div>
-      <p class="cas-disclaim"><b>공개 API 실시간 조회 결과와 공식 DB 연결을 보여 주는 참고 화면이며, 규제 해당 여부를 판정하지 않습니다.</b> 요약 표의 <b>‘실시간 조회’</b>는 지금 공식 공개 API(한국환경공단 화학물질 정보, KOSHA, EPA SRS, NITE-CHRIP 등)에서 받아온 값, <b>‘공식 · K-REACH 정보공개’</b>는 화학물질정보처리시스템(K-REACH, kreach.mcee.go.kr) 통합자료실에 공개된 「화학물질의 정보공개」 엑셀(별표 1 유해성심사결과 · 별표 2 유해성평가결과, 화학물질안전원, 2026-12-18 게시 · 2026-12-26 스냅샷)에서 뽑은 값, <b>‘공식 · Annex VI’</b>는 EU CLP 통합본(CELEX 02008R1272-20260701) Annex VI Part 3 조화분류 표에서 뽑은 값(2026-12-26 스냅샷), <b>‘공식 목록 기준’</b>은 공식 공개 목록(NITE-CHRIP이 수록한 ECHA REACH·CLP, 중국 MEE·MEM·공안부 고시 목록 DB 7종 등)에서 확인된 값이며, 각 국가 줄과 위 ‘전세계 고시 메타 DB’에 <b>최신 고시명 · 시행일 · DB 반영일</b>을 함께 표시합니다. <b>‘미등재 · Annex VI 미수록 · 정보공개 목록 미수록’</b>은 조회한 공식 목록에 그 CAS가 없다는 뜻이고, <b>‘실시간 연동 대기’</b>는 아직 공개 API와 자동 연동되지 않았거나 지금 응답하지 못해 이 화면이 대신 판정하지 않는 항목(‘해당 없음’이 아님)이라는 뜻입니다. <b>PubChem GHS는 업체 자율 신고를 모은 참고용(법규 기준 아님)</b>이며, GHS 분류는 ① 한국 공식 GHS(출처: 기후에너지환경부 화학물질정보처리시스템) → ② EU CLP 조화분류가 기준입니다. 실제 규제 해당 여부는 각 기관 공식 원문·최신 고시를 반드시 확인하세요.</p>
+      <p class="cas-disclaim"><b>공개 API 실시간 조회 결과와 공식 DB 연결을 보여 주는 참고 화면이며, 규제 해당 여부를 판정하지 않습니다.</b> 요약 표의 <b>‘실시간 조회’</b>는 지금 공식 공개 API(한국환경공단 화학물질 정보, KOSHA, EPA SRS, NITE-CHRIP 등)에서 받아온 값, <b>‘공식 · K-REACH 정보공개’</b>는 화학물질정보처리시스템(K-REACH, kreach.mcee.go.kr) 통합자료실에 공개된 「화학물질의 정보공개」 엑셀(별표 1 유해성심사결과 · 별표 2 유해성평가결과, 화학물질안전원, 2026-12-18 게시 · 2026-12-26 스냅샷)에서 뽑은 값, <b>‘공식 · Annex VI’</b>는 EU CLP 통합본(CELEX 02008R1272-20260701) Annex VI Part 3 조화분류 표에서 뽑은 값(2026-12-26 스냅샷), <b>‘공식 · 환경매체법 별표’</b>는 국가법령정보센터(law.go.kr) 현행 법령 별표(대기환경보전법·물환경보전법·토양환경보전법·폐기물관리법·악취방지법·잔류성오염물질 관리법·지하수법·환경보건법)에서 뽑은 물질 목록, <b>‘공식 목록 기준’</b>은 공식 공개 목록(NITE-CHRIP이 수록한 ECHA REACH·CLP, 중국 MEE·MEM·공안부 고시 목록 DB 7종 등)에서 확인된 값이며, 각 국가 줄과 위 ‘전세계 고시 메타 DB’에 <b>최신 고시명 · 시행일 · DB 반영일</b>을 함께 표시합니다. <b>‘미등재 · Annex VI 미수록 · 정보공개 목록 미수록’</b>은 조회한 공식 목록에 그 CAS가 없다는 뜻이고, <b>‘실시간 연동 대기’</b>는 아직 공개 API와 자동 연동되지 않았거나 지금 응답하지 못해 이 화면이 대신 판정하지 않는 항목(‘해당 없음’이 아님)이라는 뜻입니다. <b>PubChem GHS는 업체 자율 신고를 모은 참고용(법규 기준 아님)</b>이며, GHS 분류는 ① 한국 공식 GHS(출처: 기후에너지환경부 화학물질정보처리시스템) → ② EU CLP 조화분류가 기준입니다. 실제 규제 해당 여부는 각 기관 공식 원문·최신 고시를 반드시 확인하세요.</p>
     </div>
   </section>
 
@@ -2408,6 +2409,39 @@ function casJpKo(s){
   const t = String(s && s.t || ''), ko = String(s && s.tKo || '');
   return ko ? `${esc(t)} <span class="cas-jpko">(${esc(ko)})</span>` : esc(t);
 }
+/* ── 한국 환경매체법 (대기·물·토양·폐기물·악취·잔류성·지하수·환경보건) 별표 물질목록 DB ── */
+function casEnvMediaRow(o){
+  const em = o.kr && o.kr.envMedia ? o.kr.envMedia : null;
+  const row = { fl: casCc('kr'), nm: '한국 · 환경매체법', sub: '대기·물·토양·폐기물·악취 법령 별표 · law.go.kr',
+    lk: 'https://www.law.go.kr/LSW/lsSc.do?menuId=1&subMenuId=15&tabMenuId=81&eventGubun=060101&query=' + encodeURIComponent('대기환경보전법 시행규칙'),
+    lt: '국가법령정보센터에서 보기 ↗' };
+  if (!em || em.status === 'unavailable') {
+    row.v = esc('대기·물·토양·폐기물·악취 법령 별표 물질 목록을 불러오지 못했습니다.');
+    row.s = '<span class="cas-st wait">실시간 연동 대기</span>';
+    return row;
+  }
+  const direct = em.matches || [], grp = em.group_matches || [];
+  const cnt = (em.counts || {});
+  const cntTxt = `환경매체법 별표 DB ${esc(String(cnt.laws || ''))}법령 ${esc(String(cnt.lists || ''))}목록 ${esc(String(cnt.items || ''))}항목(단일물질 CAS ${esc(String(cnt.unique_cas || ''))}종) · DB 반영 ${esc(em.db_reflected_at || '')}`;
+  if (!direct.length && !grp.length) {
+    row.v = `이 CAS(${esc(o.cas)})는 대기환경보전법·물환경보전법·토양환경보전법·폐기물관리법·악취방지법·잔류성오염물질·지하수법·환경보건법 별표의 물질 목록(단일 CAS 매칭)에 항목이 없습니다.<span class="cas-krmeta">${cntTxt}</span>`;
+    row.s = '<span class="cas-st na">별표 미수록</span>';
+    return row;
+  }
+  const shortLaw = s => String(s || '').replace(/ (시행규칙|시행령)$/, '');
+  const chip = m => `<span class="cas-krchip"><b>${esc(shortLaw(m.enforcement_name || m.law_name))} ${esc(m.annex_no || '')}</b> ${m.item_no ? '<i>' + esc(String(m.item_no)) + '</i>' : ''}<span class="d">${esc(m.item_name || '')} · 시행 ${esc(m.effective_from || '')} · DB ${esc(m.db_reflected_at || '')}</span></span>`;
+  const chips = direct.map(chip).join('');
+  const gchips = grp.map(m => `<span class="cas-krchip"><b>${esc(shortLaw(m.enforcement_name || m.law_name))} ${esc(m.annex_no || '')}</b> <i>${esc(String(m.item_no || ''))}</i><span class="d">${esc(m.item_name || '')} — 대표 ${esc(m.representative_name || '')}(${esc(m.representative_cas || '')}) · 시행 ${esc(m.effective_from || '')}</span></span>`).join('');
+  const det = direct.map(m => `<li><b>${esc(m.law_name || '')} ${esc(m.enforcement_type || '')} ${esc(m.enforcement_no || '')}</b> — [${esc(m.annex_no || '')}] ${esc(m.annex_title || '')}(${esc(m.article || '')}) <b>제${esc(String(m.item_no || ''))}호 ${esc(m.item_name || '')}</b><br>발령 ${esc(m.promulgated_at || '')} · 시행 ${esc(m.effective_from || '')} · DB 반영 ${esc(m.db_reflected_at || '')} · <a href="${esc(m.annex_url || m.source_url || '')}" target="_blank" rel="noopener" style="color:var(--accent)">별표 원문</a></li>`).join('');
+  const gdet = grp.map(m => `<li><b>${esc(m.law_name || '')} ${esc(m.enforcement_name || '')} ${esc(m.enforcement_no || '')}</b> — [${esc(m.annex_no || '')}] ${esc(m.annex_title || '')} 제${esc(String(m.item_no || ''))}호 <b>${esc(m.item_name || '')}</b> (물질군 — 대표 단일물질 ${esc(m.representative_name || '')} ${esc(m.representative_cas || '')}, 참고용) · 시행 ${esc(m.effective_from || '')} · DB 반영 ${esc(m.db_reflected_at || '')}</li>`).join('');
+  let v = `<b>환경매체법 별표 ${direct.length}건 일치</b>${grp.length ? ` · 물질군 대표일치 ${grp.length}건` : ''}${chips ? `<div class="cas-krchips">${chips}</div>` : ''}${gchips ? `<div class="cas-krchips">${gchips}</div>` : ''}`;
+  if (det) v += `<details class="cas-more cas-krdet"><summary>환경매체법 별표 일치 상세 보기 (${direct.length}건 · 법령·별표·시행일)</summary><ul class="cas-krlist">${det}</ul></details>`;
+  if (gdet) v += `<details class="cas-more cas-krdet"><summary>물질군 대표 단일물질 일치 보기 (${grp.length}건 · 참고)</summary><ul class="cas-krlist">${gdet}</ul></details>`;
+  v += `<span class="cas-ksrc">출처: 국가법령정보센터(law.go.kr) 현행 법령 별표 원문 · ${cntTxt}</span>`;
+  row.v = v;
+  row.s = '<span class="cas-st ok">공식 · 환경매체법 별표</span>';
+  return row;
+}
 let CAS_NOTICE_DB = null, casNoticeDbLoaded = false;
 const CAS_JUR_LABEL = { KR: '한국', EU: 'EU', US: '미국', JP: '일본', CN: '중국' };
 function casRenderNoticeDb(db){
@@ -2436,6 +2470,32 @@ async function casLoadNoticeDb(){
     CAS_NOTICE_DB = await r.json();
     casRenderNoticeDb(CAS_NOTICE_DB);
   } catch (e) { casNoticeDbLoaded = false; }
+}
+/* ── 한국 환경매체법 (대기·물·토양·폐기물·악취) 별표 물질목록 DB 패널 ── */
+let CAS_ENV_DB = null, casEnvLoaded = false;
+function casRenderEnvMedia(db){
+  const host = document.getElementById('casEnvMediaPanel');
+  if (!host || !db || !db.meta || !(db.lists || []).length) return;
+  const meta = db.meta || {}; const c = meta.counts || {};
+  const rows = (db.lists || []).map(l => {
+    const k = l.counts || {};
+    return `<tr><td><b>${esc(l.law_name || '')}</b> <span class="cas-krmeta">${esc(l.enforcement_type || '')} ${esc(l.enforcement_no || '')}</span></td><td>${esc(l.annex_no || '')} ${esc(l.annex_title || '')}</td><td>${esc(String(l.item_count || ''))}항목<br><span class="cas-krmeta">단일 ${esc(String(k.single || 0))} · 물질군 ${esc(String(k.compound_group || 0))} · 류 ${esc(String(k.substance_class || 0))} · 기타 ${esc(String((k.category || 0) + (k.ambiguous || 0) + (k.deleted || 0) + (k.unmatched || 0)))}</span></td><td>${esc(l.effective_from || '')}</td><td>${esc(l.db_reflected_at || '')}</td></tr>`;
+  }).join('');
+  const laws = (db.laws || []).map(L => `<li><b>${esc(L.law_name || '')}</b> — ${['law', 'decree', 'rule'].map(k => { const v = (L.versions || {})[k] || {}; return `<a href="${esc(v.url || '')}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(v.name || '')}(${esc(v.no || '')} · 시행 ${esc(v.effective_from || '')})</a>`; }).join(' · ')}</li>`).join('');
+  host.innerHTML = `<div class="cas-k">한국 환경매체법 (대기·물·토양·폐기물·악취) 별표 물질목록 DB <span class="n">${esc(String(c.laws || ''))}법령 · ${esc(String(c.lists || ''))}목록 · ${esc(String(c.items || ''))}항목 · 단일 CAS ${esc(String(c.unique_cas || ''))}종 · DB 반영 ${esc(meta.db_reflected_at || '')}</span></div>
+    <table class="cas-noticedbtbl" aria-label="환경매체법 별표 목록"><colgroup><col style="width:28%"><col style="width:30%"><col style="width:20%"><col style="width:11%"><col style="width:11%"></colgroup><thead><tr><th>법령</th><th>별표</th><th>수록 항목</th><th>시행일</th><th>DB 반영일</th></tr></thead><tbody>${rows}</tbody></table>
+    <details class="cas-more cas-krdet"><summary>법령·시행규칙 번호와 원문 링크 전체 보기 (${esc(String(c.laws || ''))}법령)</summary><ul class="cas-krlist">${laws}</ul></details>
+    <span class="cas-krmeta">출처: 국가법령정보센터(law.go.kr) 현행 법령 별표 원문(HWP→텍스트, ${esc(meta.retrieved_at || '')} 조회) · ${esc(meta.cas_matching || '')}</span>`;
+}
+async function casLoadEnvMedia(){
+  if (casEnvLoaded) { if (CAS_ENV_DB) casRenderEnvMedia(CAS_ENV_DB); return; }
+  casEnvLoaded = true;
+  try {
+    const r = await casFetch('api/kr-env-media', 15000);
+    if (!r || !r.ok) throw new Error('http ' + (r && r.status));
+    CAS_ENV_DB = await r.json();
+    casRenderEnvMedia(CAS_ENV_DB);
+  } catch (e) { casEnvLoaded = false; }
 }
 function casGlEuRow(o){
   const e = o.gl && o.gl.eu;
@@ -2813,6 +2873,7 @@ function casSummaryTable(o){
   const countries = [
     { fl: casCc('kr'), nm: '한국 · K-REACH', sub: '화평법·화관법 · K-REACH 통합검색 엑셀 + 환경공단(15149420)', v: krV, s: krS, lk: kreachUrl, lt: '화학물질정보처리시스템에서 보기 ↗' },
     { fl: casCc('kr'), nm: '한국 · 산안법 MSDS', sub: 'KOSHA(15157612) · 15. 법적 규제현황', v: koV, s: koS, lk: koshaUrl, lt: 'KOSHA MSDS 검색결과 ↗' },
+    casEnvMediaRow(o),
     casGlEuRow(o),
     casGlUsRow(o, enc),
     casGlJpRow(o, niteUrl),
@@ -2833,7 +2894,7 @@ function casSummaryTable(o){
       <a class="cas-btn" id="casPromptLink" href="${esc(promptHref)}"${window.__casInApp ? '' : ' style="display:none"'}>💬 채팅으로 바로 보내기 (피클 앱)</a>
     </div>
     ${window.__casInApp ? `<p class="cas-reqnote" style="margin-top:10px"><b>피클 앱에서는 위 💬 버튼</b>으로 요청 문구를 바로 보내거나, 아래 문구를 길게 눌러 복사해 채팅에 보낼 수 있어요.</p><textarea class="cas-askbox" readonly rows="3" aria-label="피클에게 보낼 요청 문구">${esc(casAskText(o.cas, casShortName(o)))}</textarea>` : ''}
-    <p class="cas-reqnote"><b>GHS 분류는 ① 한국 공식(K-REACH 정보공개 — 화학물질정보처리시스템 통합자료실 공개 엑셀) → ② EU CLP 조화분류(Annex VI) 순서</b>로 먼저 보여 드리고, <b>PubChem GHS는 참고(법규 기준 아님)</b>로 맨 아래에 따로 표시합니다. <b>‘실시간 조회’</b>는 지금 공식 공개 API에서 받아온 값(한국환경공단, KOSHA, EPA SRS, NITE-CHRIP), <b>‘공식 · K-REACH 정보공개’</b>는 화학물질정보처리시스템(K-REACH) 통합자료실의 「화학물질의 정보공개」 별표 1·2 엑셀에서 뽑은 ‘분류 및 표시’(정기 갱신 스냅샷), <b>‘공식 · Annex VI’</b>는 EU CLP 통합본 Annex VI Part 3 표에서 뽑은 조화분류, <b>‘공식 목록 기준’</b>은 공식 공개 목록(NITE-CHRIP이 수록한 ECHA 목록, 중국 MEE·MEM·공안부 고시 목록 DB 7종 등)에서 확인된 값이며, 각 국가 줄과 아래 ‘전세계 고시 메타 DB’에 <b>최신 고시명 · 시행일 · DB 반영일</b>을 함께 표시합니다. <b>‘미등재 · Annex VI 미수록 · 정보공개 목록 미수록’</b>은 조회한 목록에 그 CAS가 없다는 뜻이고, <b>‘실시간 연동 대기’</b>는 아직 응답하지 못해 이 화면이 대신 판정하지 않는 항목(‘해당 없음’이 아님)이라는 뜻입니다. 공식 링크에서 원문을 확인하거나, 위 버튼으로 요청 문구를 복사해 채팅에 보내면 피클이 공식 원문을 실시간으로 조회해 표로 정리해 드립니다.</p>
+    <p class="cas-reqnote"><b>GHS 분류는 ① 한국 공식(K-REACH 정보공개 — 화학물질정보처리시스템 통합자료실 공개 엑셀) → ② EU CLP 조화분류(Annex VI) 순서</b>로 먼저 보여 드리고, <b>PubChem GHS는 참고(법규 기준 아님)</b>로 맨 아래에 따로 표시합니다. <b>‘실시간 조회’</b>는 지금 공식 공개 API에서 받아온 값(한국환경공단, KOSHA, EPA SRS, NITE-CHRIP), <b>‘공식 · K-REACH 정보공개’</b>는 화학물질정보처리시스템(K-REACH) 통합자료실의 「화학물질의 정보공개」 별표 1·2 엑셀에서 뽑은 ‘분류 및 표시’(정기 갱신 스냅샷), <b>‘공식 · Annex VI’</b>는 EU CLP 통합본 Annex VI Part 3 표에서 뽑은 조화분류, <b>‘공식 · 환경매체법 별표’</b>는 국가법령정보센터(law.go.kr) 현행 법령 별표에서 뽑은 물질 목록, <b>‘공식 목록 기준’</b>은 공식 공개 목록(NITE-CHRIP이 수록한 ECHA 목록, 중국 MEE·MEM·공안부 고시 목록 DB 7종 등)에서 확인된 값이며, 각 국가 줄과 아래 ‘전세계 고시 메타 DB’에 <b>최신 고시명 · 시행일 · DB 반영일</b>을 함께 표시합니다. <b>‘미등재 · Annex VI 미수록 · 정보공개 목록 미수록’</b>은 조회한 목록에 그 CAS가 없다는 뜻이고, <b>‘실시간 연동 대기’</b>는 아직 응답하지 못해 이 화면이 대신 판정하지 않는 항목(‘해당 없음’이 아님)이라는 뜻입니다. 공식 링크에서 원문을 확인하거나, 위 버튼으로 요청 문구를 복사해 채팅에 보내면 피클이 공식 원문을 실시간으로 조회해 표로 정리해 드립니다.</p>
   </div>`;
 }
 async function casLoadKr(o){
@@ -3036,6 +3097,7 @@ function setView(view){
   } else if (view === 'cas') {
     CASVIEW.scrollTop = 0;
     if (typeof casLoadNoticeDb === 'function') casLoadNoticeDb();
+    if (typeof casLoadEnvMedia === 'function') casLoadEnvMedia();
   }
   if (view === 'feed') {
     if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);

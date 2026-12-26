@@ -802,6 +802,11 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
 .cas-cnlist{display:block;padding:4px 6px;margin-top:4px;border:1px solid var(--line-2);border-radius:8px;background:var(--bg-2);font-size:10px;line-height:1.45;overflow-wrap:anywhere}
 .cas-cnlist b{font-size:10px;color:var(--ink)}
 .cas-noticedb-panel{margin-top:14px}
+.cas-dlwrap{margin:8px 0 10px}
+.cas-dlwrap.bottom{margin:12px 0 10px}
+.cas-dlbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);font:inherit;font-size:14.5px;font-weight:900;line-height:1.25;text-align:center;text-decoration:none;letter-spacing:-.01em;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 30%,transparent);cursor:pointer}
+.cas-dlbtn:active{transform:translateY(1px)}
+.cas-dlsub{display:block;margin:6px 0 0;text-align:center;font-size:10.5px;line-height:1.5;color:var(--muted)}
 .cas-noticedbtbl{width:100%;border-collapse:collapse;font-size:9px;table-layout:fixed}
 .cas-noticedbtbl th,.cas-noticedbtbl td{border-bottom:1px solid var(--line-2);padding:3px 2px;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
 .cas-noticedbtbl th{color:var(--ink-soft);font-weight:800}
@@ -987,7 +992,7 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
       </div>
       <div id="casResult" aria-live="polite"></div>
       <div id="casEnvMediaPanel" class="cas-card cas-noticedb-panel" aria-live="polite"></div>
-      <div id="casNoticeDbPanel" class="cas-card cas-noticedb-panel" aria-live="polite"></div>
+      <div id="casNoticeDbPanel" class="cas-card cas-noticedb-panel" aria-live="polite"><div class="cas-dlwrap"><a class="cas-dlbtn" href="https://rpc1-cherry.vercel.app/downloads/cherry-global-regulatory-notice-db-20261226.xlsx" download="cherry-global-regulatory-notice-db-20261226.xlsx" rel="noopener">📥 전세계 고시 DB 엑셀 다운로드 (.xlsx · 1.5MB)</a><span class="cas-dlsub">8개 시트 · 2026-12-26 기준 · 0원 공식 공개 데이터</span></div></div>
       <p class="cas-disclaim"><b>공개 API 실시간 조회 결과와 공식 DB 연결을 보여 주는 참고 화면이며, 규제 해당 여부를 판정하지 않습니다.</b> 요약 표의 <b>‘실시간 조회’</b>는 지금 공식 공개 API(한국환경공단 화학물질 정보, KOSHA, EPA SRS, NITE-CHRIP 등)에서 받아온 값, <b>‘공식 · K-REACH 정보공개’</b>는 화학물질정보처리시스템(K-REACH, kreach.mcee.go.kr) 통합자료실에 공개된 「화학물질의 정보공개」 엑셀(별표 1 유해성심사결과 · 별표 2 유해성평가결과, 화학물질안전원, 2026-12-18 게시 · 2026-12-26 스냅샷)에서 뽑은 값, <b>‘공식 · Annex VI’</b>는 EU CLP 통합본(CELEX 02008R1272-20260701) Annex VI Part 3 조화분류 표에서 뽑은 값(2026-12-26 스냅샷), <b>‘공식 · 환경매체법 별표’</b>는 국가법령정보센터(law.go.kr) 현행 법령 별표(대기환경보전법·물환경보전법·토양환경보전법·폐기물관리법·악취방지법·잔류성오염물질 관리법·지하수법·환경보건법)에서 뽑은 물질 목록, <b>‘공식 목록 기준’</b>은 공식 공개 목록(NITE-CHRIP이 수록한 ECHA REACH·CLP, 중국 MEE·MEM·공안부 고시 목록 DB 7종 등)에서 확인된 값이며, 각 국가 줄과 위 ‘전세계 고시 메타 DB’에 <b>최신 고시명 · 시행일 · DB 반영일</b>을 함께 표시합니다. <b>‘미등재 · Annex VI 미수록 · 정보공개 목록 미수록’</b>은 조회한 공식 목록에 그 CAS가 없다는 뜻이고, <b>‘실시간 연동 대기’</b>는 아직 공개 API와 자동 연동되지 않았거나 지금 응답하지 못해 이 화면이 대신 판정하지 않는 항목(‘해당 없음’이 아님)이라는 뜻입니다. <b>PubChem GHS는 업체 자율 신고를 모은 참고용(법규 기준 아님)</b>이며, GHS 분류는 ① 한국 공식 GHS(출처: 기후에너지환경부 화학물질정보처리시스템) → ② EU CLP 조화분류가 기준입니다. 실제 규제 해당 여부는 각 기관 공식 원문·최신 고시를 반드시 확인하세요.</p>
     </div>
   </section>
@@ -2444,6 +2449,12 @@ function casEnvMediaRow(o){
 }
 let CAS_NOTICE_DB = null, casNoticeDbLoaded = false;
 const CAS_JUR_LABEL = { KR: '한국', EU: 'EU', US: '미국', JP: '일본', CN: '중국' };
+/* 전세계 고시 마스터 엑셀 — Vercel 정적 파일(미니앱에서도 열리도록 절대주소) */
+const CAS_EXCEL_FILE = 'cherry-global-regulatory-notice-db-20261226.xlsx';
+const CAS_EXCEL_URL = 'https://rpc1-cherry.vercel.app/downloads/' + CAS_EXCEL_FILE;
+function casExcelDl(pos){
+  return `<div class="cas-dlwrap${pos === 'bottom' ? ' bottom' : ''}"><a class="cas-dlbtn" href="${CAS_EXCEL_URL}" download="${CAS_EXCEL_FILE}" rel="noopener">📥 전세계 고시 DB 엑셀 다운로드 (.xlsx · 1.5MB)</a><span class="cas-dlsub">8개 시트 · 2026-12-26 기준 · 0원 공식 공개 데이터</span></div>`;
+}
 function casRenderNoticeDb(db){
   const host = document.getElementById('casNoticeDbPanel');
   if (!host || !db || !db.meta || !(db.notices || []).length) return;
@@ -2457,8 +2468,10 @@ function casRenderNoticeDb(db){
   }).join('');
   const all = (db.notices || []).map(n => `<tr><td>${esc(n.jurisdiction)}</td><td>${esc(n.notice_name || '')}</td><td>${esc(n.notice_no || '')}</td><td>${esc(n.issued_at || '—')}</td><td>${esc(n.effective_from || '—')}</td><td>${esc(n.status || '')}</td><td>${n.row_count == null ? '—' : esc(String(n.row_count))}</td></tr>`).join('');
   host.innerHTML = `<div class="cas-k">전세계 고시 메타 DB <span class="n">KR·EU·US·JP·CN · regulation_notice ${esc(String(meta.count || (db.notices || []).length))}건 · 0원 공식 원문 · DB 반영 ${esc(meta.db_reflected_at || '')}</span></div>
+    ${casExcelDl('top')}
     <table class="cas-noticedbtbl" aria-label="관할별 최신 고시 메타"><colgroup><col style="width:13%"><col style="width:35%"><col style="width:20%"><col style="width:10%"><col style="width:11%"><col style="width:11%"></colgroup><thead><tr><th>관할</th><th>최신 고시명</th><th>고시 번호</th><th>발령일</th><th>시행일</th><th>DB 반영일</th></tr></thead><tbody>${rows}</tbody></table>
     <details class="cas-more cas-krdet"><summary>전체 고시 메타 ${esc(String(meta.count || (db.notices || []).length))}건 목록 보기</summary><div style="overflow-x:auto"><table class="cas-noticedbtbl cas-noticedball"><thead><tr><th>관할</th><th>고시명</th><th>번호</th><th>발령일</th><th>시행일</th><th>상태</th><th>수록</th></tr></thead><tbody>${all}</tbody></table></div></details>
+    ${casExcelDl('bottom')}
     <span class="cas-krmeta">스키마: regulation_notice — 최신 고시명 + 시행일 + DB 반영일. 출처: 게시판·법령정보센터·EUR-Lex·Federal Register·e-Gov·MEE/MEM 공식 원문(유료 API·구독·비밀키 없음).</span>`;
 }
 async function casLoadNoticeDb(){

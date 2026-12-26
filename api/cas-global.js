@@ -85,7 +85,7 @@ function jpValKo(v) { return (JP_KO && JP_KO.values && JP_KO.values[v]) || ''; }
 
 /* ── 전세계 고시 메타 DB(regulation_notice) — build_notice_db.py 스냅샷 ── */
 let NOTICE_DB = null;
-try { NOTICE_DB = require('./notice-db.json'); } catch (e) { NOTICE_DB = null; }
+try { NOTICE_DB = require('./notice-db-data.json'); } catch (e) { NOTICE_DB = null; }
 const NOTICE_BY_ID = new Map();
 if (NOTICE_DB && Array.isArray(NOTICE_DB.notices)) {
   for (let i = 0; i < NOTICE_DB.notices.length; i++) NOTICE_BY_ID.set(NOTICE_DB.notices[i].notice_id, NOTICE_DB.notices[i]);

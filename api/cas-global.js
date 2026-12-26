@@ -52,6 +52,67 @@ if (ANNEX6 && Array.isArray(ANNEX6.entries)) {
   }
 }
 
+/* ── 중국(MEE·MEM·공안부) 규제 고시 DB — build_cn_regulations.py 스냅샷 ──
+ * 危险化学品目录(2015+2026年第3号), 重点管控新污染物(2023), 严格限制的有毒化学品(2023),
+ * 优先控制化学品(제1·2차), 易制爆(2017), 易制毒(2025) 를 CAS 로 조회한다. */
+let CN_REG = null;
+try { CN_REG = require('./cn-regulations.json'); } catch (e) { CN_REG = null; }
+const CN_BY_CAS = new Map();
+if (CN_REG && Array.isArray(CN_REG.entries)) {
+  for (let i = 0; i < CN_REG.entries.length; i++) {
+    const e = CN_REG.entries[i];
+    if (!e || !e.cas) continue;
+    if (!CN_BY_CAS.has(e.cas)) CN_BY_CAS.set(e.cas, []);
+    CN_BY_CAS.get(e.cas).push(e);
+  }
+}
+
+/* ── 일본(NITE-CHRIP) 한일 병기 사전 — build_jp_ko_glossary.py 스냅샷 ── */
+let JP_KO = null;
+try { JP_KO = require('./jp-ko-glossary.json'); } catch (e) { JP_KO = null; }
+function jpTitleKo(t) {
+  if (!JP_KO || !t) return '';
+  const ex = (JP_KO.titles || {})[t];
+  if (ex) return ex;
+  const pf = JP_KO.prefixes || [];
+  for (let i = 0; i < pf.length; i++) {
+    if (String(t).indexOf(pf[i][0]) === 0) return pf[i][1] + String(t).slice(pf[i][0].length);
+  }
+  return '';
+}
+function jpKeyKo(k) { return (JP_KO && JP_KO.keys && JP_KO.keys[k]) || ''; }
+function jpValKo(v) { return (JP_KO && JP_KO.values && JP_KO.values[v]) || ''; }
+
+/* ── 전세계 고시 메타 DB(regulation_notice) — build_notice_db.py 스냅샷 ── */
+let NOTICE_DB = null;
+try { NOTICE_DB = require('./notice-db.json'); } catch (e) { NOTICE_DB = null; }
+const NOTICE_BY_ID = new Map();
+if (NOTICE_DB && Array.isArray(NOTICE_DB.notices)) {
+  for (let i = 0; i < NOTICE_DB.notices.length; i++) NOTICE_BY_ID.set(NOTICE_DB.notices[i].notice_id, NOTICE_DB.notices[i]);
+}
+function noticeBrief(id) {
+  const n = NOTICE_BY_ID.get(id);
+  if (!n) return null;
+  return {
+    notice_id: n.notice_id, jurisdiction: n.jurisdiction, authority: n.authority,
+    notice_name: n.notice_name, notice_no: n.notice_no, notice_type: n.notice_type,
+    issued_at: n.issued_at, effective_from: n.effective_from, status: n.status,
+    source_url: n.source_url, db_reflected_at: n.db_reflected_at, row_count: n.row_count,
+  };
+}
+function noticesOf(jurisdiction) {
+  if (!NOTICE_DB || !Array.isArray(NOTICE_DB.notices)) return [];
+  return NOTICE_DB.notices.filter((x) => x.jurisdiction === jurisdiction).map((x) => noticeBrief(x.notice_id));
+}
+function primaryNotice(jurisdiction) {
+  if (!NOTICE_DB || !NOTICE_DB.meta || !NOTICE_DB.meta.latest_by_jurisdiction) return null;
+  const p = NOTICE_DB.meta.latest_by_jurisdiction[jurisdiction];
+  return p ? noticeBrief(p.primary_notice_id) : null;
+}
+function noticeMetaFor(jurisdiction) {
+  return { notice: primaryNotice(jurisdiction), notices: noticesOf(jurisdiction), noticeDb: NOTICE_DB && NOTICE_DB.meta ? { retrieved_at: NOTICE_DB.meta.retrieved_at, db_reflected_at: NOTICE_DB.meta.db_reflected_at, count: NOTICE_DB.meta.count } : null };
+}
+
 function annex6Item(e) {
   const o = {
     index: e.i, name: e.n || '', ec: e.e || '', cas: e.c || '',
@@ -374,7 +435,10 @@ function buildJp(parsed) {
     for (let r = 0; r < tb.length && rows.length < 8; r++) {
       if (tb[r][0]) rows.push([cap(tb[r][0], 40), cap(tb[r][1], 160)]);
     }
-    out.sections.push({ t: s.t, rows: rows, n: s.tables.length });
+    out.sections.push({
+      t: s.t, tKo: jpTitleKo(s.t), rows: rows, n: s.tables.length,
+      rowKeyKo: rows.map((r) => jpKeyKo(r[0])), rowValKo: rows.map((r) => jpValKo(r[1])),
+    });
   }
   return out;
 }
@@ -447,9 +511,9 @@ function buildUsTsca(parsed) {
   return out;
 }
 
-function buildCn(parsed) {
-  const out = { hazardous: [] };
-  const secs = (parsed.sections || []).filter((s) => s.g === 'foreign');
+function buildCn(parsed, cas) {
+  const out = { hazardous: [], lists: [] };
+  const secs = ((parsed && parsed.sections) || []).filter((s) => s.g === 'foreign');
   for (let i = 0; i < secs.length; i++) {
     const s = secs[i];
     if (/中国.*危険化学品目録|危険化学品目録/.test(s.t)) {
@@ -459,6 +523,15 @@ function buildCn(parsed) {
       }
     }
   }
+  // 중국 공식 고시 목록(위험화학품·신오염물질·엄격제한·우선통제·易制爆·易制毒) — build_cn_regulations.py 스냅샷
+  const hits = CN_BY_CAS.get(String(cas || '')) || [];
+  out.lists = hits.map((e) => ({
+    list_id: e.list_id, list_name_zh: e.list_name_zh || '', list_name_ko: e.list_name_ko || '',
+    list_no: e.list_no || '', name_zh: e.name_zh || '', alias_zh: e.alias_zh || '',
+    name_en: e.name_en || '', name_ko: e.name_ko || '', group_zh: e.group_zh || '',
+    category: e.category || '', conditions: e.conditions || '', note: e.note || '',
+    notice_no: e.notice_no || '', effective_from: e.effective_from || '', source_url: e.source_url || '',
+  }));
   return out;
 }
 
@@ -538,6 +611,7 @@ function buildResponse(cas, nite, srs, opts) {
     ? ('EPA SRS REST API(실시간)' + (us.tsca ? ' + NITE-CHRIP TSCA' : ''))
     : (us.tsca ? 'NITE-CHRIP TSCA(공식 목록)' : 'EPA SRS · NITE-CHRIP');
   us.status = us.status === 'live' ? 'live' : (us.tsca ? 'list' : 'wait');
+  Object.assign(us, noticeMetaFor('US'));
 
   // EU — NITE-CHRIP 수록 ECHA(REACH·CLP) 목록 (ECHA 직접 호출은 WAF 차단)
   const eu = { status: 'wait', ec: '', registered: [], svhc: [], clp: [], restriction: [], ecInv: [] };
@@ -552,6 +626,7 @@ function buildResponse(cas, nite, srs, opts) {
   eu.annexVI = lookupAnnex6(cas, eu.clp);
   eu.categories = buildEuCategories(eu);
   eu.categories.updatedAt = kstNow();
+  Object.assign(eu, noticeMetaFor('EU'));
 
   // 일본 — NITE-CHRIP 실시간 공개 조회
   const jp = { status: 'wait', chripId: '', nameJa: '', nameEn: '', formula: '', count: 0, sections: [] };
@@ -562,15 +637,33 @@ function buildResponse(cas, nite, srs, opts) {
   } else if (nite && nite.ok) {
     jp.status = 'missing';
   }
+  Object.assign(jp, noticeMetaFor('JP'));
+  jp.glossary = JP_KO ? { updated: JP_KO.meta.updated, titleCount: JP_KO.meta.counts.titles } : null;
 
-  // 중국 — NITE-CHRIP 수록 중국 위험화학품 목록(2015)
-  const cn = { status: 'wait', hazardous: [] };
-  if (parsed) {
-    cn.hazardous = buildCn(parsed).hazardous;
+  // 중국 — NITE-CHRIP 수록 위험화학품 목록 + 중국 공식 고시 DB(cn-regulations.json)
+  const cn = { status: 'wait', hazardous: [], lists: [], listCount: 0 };
+  const cnBuilt = buildCn(parsed, cas);
+  cn.hazardous = cnBuilt.hazardous;
+  if (CN_REG) {
+    cn.lists = cnBuilt.lists;
+    cn.listCount = cn.lists.length;
+  }
+  if (CN_REG) {
+    cn.status = 'list';
+  } else if (parsed) {
     cn.status = 'list';
   } else if (nite && nite.ok) {
     cn.status = 'missing';
   }
+  if (CN_REG && CN_REG.meta) {
+    cn.db = {
+      retrieved: CN_REG.meta.retrieved || '', entryCount: CN_REG.meta.entry_count || 0,
+      casCount: CN_REG.meta.cas_count || 0, listCountTotal: CN_REG.meta.list_count || 0,
+      lists: (CN_REG.meta.lists || []).map((x) => ({ list_id: x.list_id, name_zh: x.name_zh, name_ko: x.name_ko, notice_no: x.notice_no, effective_from: x.effective_from, row_count: x.row_count, cas_count: x.cas_count })),
+      infoOnly: CN_REG.meta.info_only || [],
+    };
+  }
+  Object.assign(cn, noticeMetaFor('CN'));
 
   return {
     cas: cas,
@@ -636,4 +729,4 @@ module.exports = async function handler(req, res) {
   }
 };
 
-module.exports._internal = { parseNitePage, buildResponse, fetchNite, fetchSrs, lookupAnnex6 };
+module.exports._internal = { parseNitePage, buildResponse, fetchNite, fetchSrs, lookupAnnex6, buildJp, buildCn };

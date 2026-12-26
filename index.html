@@ -798,6 +798,14 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
 /* ── 고시명·반영일 메타 줄(공통 스키마) ── */
 .cas-noticemeta{display:block;font-size:9px;line-height:1.45;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
 .cas-noticemeta b{color:var(--ink-soft);font-weight:800}
+.cas-jpko{font-size:9px;font-weight:600;color:var(--muted)}
+.cas-cnlist{display:block;padding:4px 6px;margin-top:4px;border:1px solid var(--line-2);border-radius:8px;background:var(--bg-2);font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+.cas-cnlist b{font-size:10px;color:var(--ink)}
+.cas-noticedb-panel{margin-top:14px}
+.cas-noticedbtbl{width:100%;border-collapse:collapse;font-size:9px;table-layout:fixed}
+.cas-noticedbtbl th,.cas-noticedbtbl td{border-bottom:1px solid var(--line-2);padding:3px 2px;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+.cas-noticedbtbl th{color:var(--ink-soft);font-weight:800}
+.cas-noticedbtbl.cas-noticedball{min-width:660px}
 .cas-oshchip{border-color:color-mix(in srgb,var(--accent) 45%,var(--line-2))}
 .cas-oshchip b{font-weight:800;color:var(--ink);margin-right:2px}
 .cas-reqbtn{width:100%;justify-content:center;min-height:44px;font-size:13px;margin-top:10px}
@@ -956,7 +964,7 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
     <div class="a-wrap">
       <div class="a-eyebrow"><picture><source media="(prefers-color-scheme:light)" srcset="brand/rpc17-logo-compact-light.png"><img class="eyebrowlogo" src="brand/rpc17-logo-compact-dark.png" alt="RPC17"></picture>RPC1 : Cherry — CAS SEARCH<span class="subpill-lg free">무료</span></div>
       <h1 class="a-title">화학물질 <em>전세계 규제 검색</em></h1>
-      <p class="a-lead">어떤 CAS No.든 넣으면 <b>물질 기본정보</b>(PubChem)와 <b>GHS 분류</b>를 <b>① 한국 공식(K-REACH 정보공개 — 화학물질정보처리시스템 통합자료실 공개 엑셀, 화학물질안전원)</b> → <b>② EU CLP 조화분류(Annex VI, EU 통합본)</b> 순서로 먼저, <b>Cherry에 쌓인 관련 기사</b>, 그리고 <b>한눈에 보는 전세계 규제 요약 표</b>(한국 K-REACH — <b>한국환경공단 공공데이터 OpenAPI 실시간 조회</b>, 산안법 KOSHA MSDS · <b>미국 EPA SRS 실시간 조회</b> · <b>일본 NITE-CHRIP 실시간 조회</b>, EU·중국은 <b>NITE-CHRIP 수록 ECHA·MEE 공식 목록 기준</b>)를 한 화면에 보여 줍니다. PubChem GHS는 <b>참고(법규 기준 아님)</b>로 아래에 따로 표시합니다. 숫자만 넣어도(<b>79016</b>) CAS 형식으로 자동 정리하고, 체크섬까지 검증합니다.</p>
+      <p class="a-lead">어떤 CAS No.든 넣으면 <b>물질 기본정보</b>(PubChem)와 <b>GHS 분류</b>를 <b>① 한국 공식(K-REACH 정보공개 — 화학물질정보처리시스템 통합자료실 공개 엑셀, 화학물질안전원)</b> → <b>② EU CLP 조화분류(Annex VI, EU 통합본)</b> 순서로 먼저, <b>Cherry에 쌓인 관련 기사</b>, 그리고 <b>한눈에 보는 전세계 규제 요약 표</b>(한국 K-REACH — <b>한국환경공단 공공데이터 OpenAPI 실시간 조회</b>, 산안법 KOSHA MSDS · <b>미국 EPA SRS 실시간 조회</b> · <b>일본 NITE-CHRIP 실시간 조회(법령·카테고리 한국어 병기)</b>, EU는 <b>NITE-CHRIP 수록 ECHA 공식 목록 + CLP Annex VI</b>, 중국은 <b>MEE·MEM·공안부 공식 고시 목록 DB 7종</b>)를 한 화면에 보여 줍니다. PubChem GHS는 <b>참고(법규 기준 아님)</b>로 아래에 따로 표시합니다. 숫자만 넣어도(<b>79016</b>) CAS 형식으로 자동 정리하고, 체크섬까지 검증합니다.</p>
 
       <div class="cas-searchrow">
         <div class="a-search">
@@ -978,7 +986,8 @@ mark.hl{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--in
         <button class="cas-ex" type="button" data-cas="75-09-2"><b>75-09-2</b> 디클로로메탄</button>
       </div>
       <div id="casResult" aria-live="polite"></div>
-      <p class="cas-disclaim"><b>공개 API 실시간 조회 결과와 공식 DB 연결을 보여 주는 참고 화면이며, 규제 해당 여부를 판정하지 않습니다.</b> 요약 표의 <b>‘실시간 조회’</b>는 지금 공식 공개 API(한국환경공단 화학물질 정보, KOSHA, EPA SRS, NITE-CHRIP 등)에서 받아온 값, <b>‘공식 · K-REACH 정보공개’</b>는 화학물질정보처리시스템(K-REACH, kreach.mcee.go.kr) 통합자료실에 공개된 「화학물질의 정보공개」 엑셀(별표 1 유해성심사결과 · 별표 2 유해성평가결과, 화학물질안전원, 2026-12-18 게시 · 2026-12-26 스냅샷)에서 뽑은 값, <b>‘공식 · Annex VI’</b>는 EU CLP 통합본(CELEX 02008R1272-20260701) Annex VI Part 3 조화분류 표에서 뽑은 값(2026-12-26 스냅샷), <b>‘공식 목록 기준’</b>은 공식 공개 목록(NITE-CHRIP이 수록한 ECHA REACH·CLP, 중국 MEE 위험화학품 목록 등)에서 확인된 값입니다. <b>‘미등재 · Annex VI 미수록 · 정보공개 목록 미수록’</b>은 조회한 공식 목록에 그 CAS가 없다는 뜻이고, <b>‘실시간 연동 대기’</b>는 아직 공개 API와 자동 연동되지 않았거나 지금 응답하지 못해 이 화면이 대신 판정하지 않는 항목(‘해당 없음’이 아님)이라는 뜻입니다. <b>PubChem GHS는 업체 자율 신고를 모은 참고용(법규 기준 아님)</b>이며, GHS 분류는 ① 한국 공식 GHS(출처: 기후에너지환경부 화학물질정보처리시스템) → ② EU CLP 조화분류가 기준입니다. 실제 규제 해당 여부는 각 기관 공식 원문·최신 고시를 반드시 확인하세요.</p>
+      <div id="casNoticeDbPanel" class="cas-card cas-noticedb-panel" aria-live="polite"></div>
+      <p class="cas-disclaim"><b>공개 API 실시간 조회 결과와 공식 DB 연결을 보여 주는 참고 화면이며, 규제 해당 여부를 판정하지 않습니다.</b> 요약 표의 <b>‘실시간 조회’</b>는 지금 공식 공개 API(한국환경공단 화학물질 정보, KOSHA, EPA SRS, NITE-CHRIP 등)에서 받아온 값, <b>‘공식 · K-REACH 정보공개’</b>는 화학물질정보처리시스템(K-REACH, kreach.mcee.go.kr) 통합자료실에 공개된 「화학물질의 정보공개」 엑셀(별표 1 유해성심사결과 · 별표 2 유해성평가결과, 화학물질안전원, 2026-12-18 게시 · 2026-12-26 스냅샷)에서 뽑은 값, <b>‘공식 · Annex VI’</b>는 EU CLP 통합본(CELEX 02008R1272-20260701) Annex VI Part 3 조화분류 표에서 뽑은 값(2026-12-26 스냅샷), <b>‘공식 목록 기준’</b>은 공식 공개 목록(NITE-CHRIP이 수록한 ECHA REACH·CLP, 중국 MEE·MEM·공안부 고시 목록 DB 7종 등)에서 확인된 값이며, 각 국가 줄과 위 ‘전세계 고시 메타 DB’에 <b>최신 고시명 · 시행일 · DB 반영일</b>을 함께 표시합니다. <b>‘미등재 · Annex VI 미수록 · 정보공개 목록 미수록’</b>은 조회한 공식 목록에 그 CAS가 없다는 뜻이고, <b>‘실시간 연동 대기’</b>는 아직 공개 API와 자동 연동되지 않았거나 지금 응답하지 못해 이 화면이 대신 판정하지 않는 항목(‘해당 없음’이 아님)이라는 뜻입니다. <b>PubChem GHS는 업체 자율 신고를 모은 참고용(법규 기준 아님)</b>이며, GHS 분류는 ① 한국 공식 GHS(출처: 기후에너지환경부 화학물질정보처리시스템) → ② EU CLP 조화분류가 기준입니다. 실제 규제 해당 여부는 각 기관 공식 원문·최신 고시를 반드시 확인하세요.</p>
     </div>
   </section>
 
@@ -2233,15 +2242,15 @@ function casDbCards(cas, cid){
     },
     {
       cc: 'jp', name: '일본 · NITE-CHRIP', sub: 'NITE 화학물질종합정보제공시스템',
-      desc: 'NITE-CHRIP에서 CAS 번호로 化審法·安衛法·PRTR 등 일본 국내 규제와 GHS 분류, EU·미국·중국·한국·대만 규제 정보를 한 번에 조회합니다.',
+      desc: 'NITE-CHRIP에서 CAS 번호로 <b>化審法 (화심법)·安衛法 (안위법)·PRTR (화관법)</b> 등 일본 국내 규제와 GHS 분류, EU·미국·중국·한국·대만 규제 정보를 한 번에 조회합니다. Cherry #cas는 이 결과의 법령명·규제 카테고리·상태 문구에 <b>한국어를 병기</b>해 보여 드립니다.',
       links: [
         { label: 'NITE-CHRIP 검색결과 ↗', href: 'https://www.chem-info.nite.go.jp/chem/chrip/chrip_search/srhChripIdLst?_e_trans=&shMd=0&txNumSh=' + b64 + '&ltNumTp=1&bcPtn=5', auto: true, note: 'CAS 자동 검색' },
         { label: 'NITE-CHRIP 홈 ↗', href: 'https://www.chem-info.nite.go.jp/chem/chrip/chrip_search/systemTop', note: '사이트 첫 화면' },
       ],
     },
     {
-      cc: 'cn', name: '중국 · 생태환경부(MEE)', sub: '위험화학품 목록(2015) · IECSC 기존화학물질',
-      desc: '중국 위험화학품 목록(2015)·IECSC(중국 기존화학물질 목록)는 MEE 고시 원문에서 확인합니다. 위 <b>NITE-CHRIP 검색결과</b>의 <b>中国</b> 항목에서도 위험화학품 목록 수록 여부를 볼 수 있습니다.',
+      cc: 'cn', name: '중국 · 생태환경부(MEE) · 응급관리부(MEM)', sub: '위험화학품 목록(2015)·重点管控新污染物·严格限制 유독화학품·우선통제·易制爆·易制毒',
+      desc: '<b>중국 공식 고시 목록 DB 7종</b>을 CAS로 조회해 보여 드립니다: 危险化学品目录(2015版, 2022년 제8호·2026년 제3호 개정 반영) · 重点管控新污染物清单(2023) · 中国严格限制的有毒化学品名录(2023) · 优先控制化学品名录(제1·2차) · 易制爆危险化学品名录(2017) · 易制毒化学品的分类和品种目录(2025). <b>IECSC(中国现有化学物质名录)</b>는 전체 목록 무료 벌크·API 미제공으로 공고별 증보 목록만 공개됩니다(生态环境部 공고 2026년 제40호). 위 <b>NITE-CHRIP 검색결과</b>의 <b>中国</b> 항목에서도 위험화학품 목록 수록 여부를 볼 수 있습니다.',
       links: [
         { label: '중국 생태환경부(MEE) ↗', href: 'https://www.mee.gov.cn/', note: '고시 원문 확인' },
         { label: 'MEE English ↗', href: 'https://english.mee.gov.cn/', note: '영문 사이트' },
@@ -2389,6 +2398,45 @@ function casGlBadge(st){
 function casGlChip(t){ return `<span class="cas-krchip">${esc(t)}</span>`; }
 function casGlChipRow(arr){ return (arr && arr.length) ? `<div class="cas-krchips">${arr.map(casGlChip).join('')}</div>` : ''; }
 function casGlShort(t){ t = String(t || '').replace(/：/g, ' '); return t.length > 30 ? t.slice(0, 29) + '…' : t; }
+function casNoticeMeta(n){
+  if (!n) return '';
+  const nm = String(n.notice_name || '');
+  const shortNm = nm.length > 120 ? nm.slice(0, 118) + '…' : nm;
+  return `<span class="cas-noticemeta"><b>최신 고시</b> ${esc(shortNm || n.notice_no || '')}${n.notice_no && nm ? ' · ' + esc(n.notice_no) : ''}${n.issued_at ? ' · 발령 ' + esc(n.issued_at) : ''}${n.effective_from ? ' · 시행 ' + esc(n.effective_from) : ''}${n.db_reflected_at ? ' · DB 반영 ' + esc(n.db_reflected_at) : ''}${n.status === 'scheduled' ? ' · 발효 예정' : ''}</span>`;
+}
+function casJpKo(s){
+  const t = String(s && s.t || ''), ko = String(s && s.tKo || '');
+  return ko ? `${esc(t)} <span class="cas-jpko">(${esc(ko)})</span>` : esc(t);
+}
+let CAS_NOTICE_DB = null, casNoticeDbLoaded = false;
+const CAS_JUR_LABEL = { KR: '한국', EU: 'EU', US: '미국', JP: '일본', CN: '중국' };
+function casRenderNoticeDb(db){
+  const host = document.getElementById('casNoticeDbPanel');
+  if (!host || !db || !db.meta || !(db.notices || []).length) return;
+  const meta = db.meta || {};
+  const latest = meta.latest_by_jurisdiction || {};
+  const byId = {}; (db.notices || []).forEach(n => { byId[n.notice_id] = n; });
+  const rows = ['KR', 'EU', 'US', 'JP', 'CN'].map(j => {
+    const l = latest[j] || {}; const n = byId[l.primary_notice_id] || {};
+    const cnt = (db.notices || []).filter(x => x.jurisdiction === j).length;
+    return `<tr><td><b>${CAS_JUR_LABEL[j]}</b> <span class="cas-krmeta">${cnt}건</span></td><td>${esc(n.notice_name || '')}</td><td>${esc(n.notice_no || '')}</td><td>${esc(n.issued_at || '—')}</td><td>${esc(n.effective_from || '—')}${n.status === 'scheduled' ? ' <span class="cas-st wait">예정</span>' : ''}</td><td>${esc(n.db_reflected_at || '')}</td></tr>`;
+  }).join('');
+  const all = (db.notices || []).map(n => `<tr><td>${esc(n.jurisdiction)}</td><td>${esc(n.notice_name || '')}</td><td>${esc(n.notice_no || '')}</td><td>${esc(n.issued_at || '—')}</td><td>${esc(n.effective_from || '—')}</td><td>${esc(n.status || '')}</td><td>${n.row_count == null ? '—' : esc(String(n.row_count))}</td></tr>`).join('');
+  host.innerHTML = `<div class="cas-k">전세계 고시 메타 DB <span class="n">KR·EU·US·JP·CN · regulation_notice ${esc(String(meta.count || (db.notices || []).length))}건 · 0원 공식 원문 · DB 반영 ${esc(meta.db_reflected_at || '')}</span></div>
+    <table class="cas-noticedbtbl" aria-label="관할별 최신 고시 메타"><colgroup><col style="width:13%"><col style="width:35%"><col style="width:20%"><col style="width:10%"><col style="width:11%"><col style="width:11%"></colgroup><thead><tr><th>관할</th><th>최신 고시명</th><th>고시 번호</th><th>발령일</th><th>시행일</th><th>DB 반영일</th></tr></thead><tbody>${rows}</tbody></table>
+    <details class="cas-more cas-krdet"><summary>전체 고시 메타 ${esc(String(meta.count || (db.notices || []).length))}건 목록 보기</summary><div style="overflow-x:auto"><table class="cas-noticedbtbl cas-noticedball"><thead><tr><th>관할</th><th>고시명</th><th>번호</th><th>발령일</th><th>시행일</th><th>상태</th><th>수록</th></tr></thead><tbody>${all}</tbody></table></div></details>
+    <span class="cas-krmeta">스키마: regulation_notice — 최신 고시명 + 시행일 + DB 반영일. 출처: 게시판·법령정보센터·EUR-Lex·Federal Register·e-Gov·MEE/MEM 공식 원문(유료 API·구독·비밀키 없음).</span>`;
+}
+async function casLoadNoticeDb(){
+  if (casNoticeDbLoaded) { if (CAS_NOTICE_DB) casRenderNoticeDb(CAS_NOTICE_DB); return; }
+  casNoticeDbLoaded = true;
+  try {
+    const r = await casFetch('api/notice-db', 12000);
+    if (!r || !r.ok) throw new Error('http ' + (r && r.status));
+    CAS_NOTICE_DB = await r.json();
+    casRenderNoticeDb(CAS_NOTICE_DB);
+  } catch (e) { casNoticeDbLoaded = false; }
+}
 function casGlEuRow(o){
   const e = o.gl && o.gl.eu;
   const row = { fl: casCc('eu'), nm: 'EU · REACH / CLP', sub: 'ECHA (NITE-CHRIP 경유) + CLP Annex VI', lk: 'https://echa.europa.eu/information-on-chemicals', lt: 'ECHA 물질검색 ↗' };
@@ -2449,6 +2497,7 @@ function casGlEuRow(o){
   (e.ecInv || []).forEach(r => det.push(`<li><b>EC Inventory</b> · EC ${esc(r.ec || '')} · ${esc(r.name || '')}</li>`));
   if (det.length) parts.push(`<details class="cas-more cas-krdet"><summary>EU REACH·CLP 원문 상세 보기 (${det.length}건)</summary><ul class="cas-krlist">${det.join('')}</ul></details>`);
   parts.push(`<span class="cas-ksrc">출처: NITE-CHRIP 수록 ECHA(REACH·CLP) 목록 · 공식 목록 기준 — ECHA 사이트 직접 호출은 차단(403)되어 NITE-CHRIP 경유 · 조회·DB 반영 ${esc(String((o.gl && o.gl.checkedAt) || '').slice(0, 10))}</span>`);
+  parts.push(casNoticeMeta(e.notice));
   row.v = parts.join('');
   row.s = casGlBadge('list');
   return row;
@@ -2479,6 +2528,7 @@ function casGlUsRow(o, enc){
   if (tsca && tsca.risk && tsca.risk.length) parts.push(`<span class="cas-krmeta">TSCA 우선순위·리스크 평가 목록 ${tsca.risk.length}건</span>`);
   if (!parts.length) { row.v = 'EPA SRS·NITE-CHRIP 응답 없음'; row.s = casGlBadge('wait'); return row; }
   parts.push(`<span class="cas-ksrc">출처: ${esc(u.source || 'EPA SRS')}</span>`);
+  parts.push(casNoticeMeta(u.notice));
   row.v = parts.join('');
   if (srs && srs.ok && srs.listCount > 0) row.s = casGlBadge('live');
   else if (tsca) row.s = casGlBadge('list');
@@ -2488,34 +2538,53 @@ function casGlUsRow(o, enc){
 }
 function casGlJpRow(o, niteUrl){
   const j = o.gl && o.gl.jp;
-  const row = { fl: casCc('jp'), nm: '일본 · NITE-CHRIP', sub: '化審法·安衛法·PRTR', lk: niteUrl, lt: 'NITE-CHRIP 검색결과 ↗' };
-  if (!j || j.status === 'wait') { row.v = esc('화심법(化審法) 특정화학물질·안위법(安衛法) 특화물/유기용제·PRTR 지정'); row.s = casGlBadge('wait'); return row; }
-  if (j.status === 'missing') { row.v = 'NITE-CHRIP 검색 결과 없음 — 이 CAS의 일본 규제 정보가 등록되어 있지 않습니다'; row.s = casGlBadge('missing'); return row; }
+  const row = { fl: casCc('jp'), nm: '일본 · NITE-CHRIP', sub: '化審法 (화심법)·安衛法 (안위법)·PRTR (화관법)', lk: niteUrl, lt: 'NITE-CHRIP 검색결과 ↗' };
+  if (!j || j.status === 'wait') { row.v = esc('化審法 (화심법) 특정화학물질·安衛法 (안위법) 특화물/유기용제·PRTR (화관법·배출이동량제도) 지정'); row.s = casGlBadge('wait'); return row; }
+  if (j.status === 'missing') { row.v = 'NITE-CHRIP 검색 결과 없음 — 이 CAS의 일본 규제 정보가 등록되어 있지 않습니다' + casNoticeMeta(j.notice); row.s = casGlBadge('missing'); return row; }
   const secs = j.sections || [];
-  const chips = secs.slice(0, 9).map(s => casGlShort(s.t));
+  const chips = secs.slice(0, 9).map(s => casGlShort(s.t) + (s.tKo ? ' (' + s.tKo + ')' : ''));
   if (secs.length > 9) chips.push('+' + (secs.length - 9) + '건 (아래 상세 보기)');
-  const det = secs.map(s => `<li><b>${esc(s.t)}</b>${(s.rows || []).map(r => `<span class="cas-krmeta">${esc(r[0])}: ${esc(r[1])}</span>`).join('')}</li>`).join('');
-  row.v = `<b>${esc(j.nameJa || j.nameEn || '')}</b>${j.nameEn && j.nameJa ? ' · ' + esc(j.nameEn) : ''}${j.chripId ? `<span class="cas-krmeta">CHRIP_ID ${esc(j.chripId)}${j.formula ? ' · ' + esc(j.formula) : ''}</span>` : ''}${casGlChipRow(chips)}${secs.length ? `<details class="cas-more cas-krdet"><summary>일본 국내 법령 상세 보기 (${secs.length}건)</summary><ul class="cas-krlist">${det}</ul></details>` : ''}<span class="cas-ksrc">출처: NITE-CHRIP 공개 조회 · 실시간 조회</span>`;
+  const det = secs.map(s => {
+    const rws = (s.rows || []).map((r, i) => {
+      const kk = s.rowKeyKo && s.rowKeyKo[i] ? `${esc(r[0])} <span class="cas-jpko">(${esc(s.rowKeyKo[i])})</span>` : esc(r[0]);
+      const vv = s.rowValKo && s.rowValKo[i] ? `${esc(r[1])} <span class="cas-jpko">(${esc(s.rowValKo[i])})</span>` : esc(r[1]);
+      return `<span class="cas-krmeta">${kk}: ${vv}</span>`;
+    }).join('');
+    return `<li><b>${casJpKo(s)}</b>${rws}</li>`;
+  }).join('');
+  const chipHtml = `<div class="cas-krchips">${chips.map(c => `<span class="cas-krchip">${esc(c)}</span>`).join('')}</div>`;
+  row.v = `<b>${esc(j.nameJa || j.nameEn || '')}</b>${j.nameEn && j.nameJa ? ' · ' + esc(j.nameEn) : ''}${j.chripId ? `<span class="cas-krmeta">CHRIP_ID ${esc(j.chripId)}${j.formula ? ' · ' + esc(j.formula) : ''}</span>` : ''}${chipHtml}${secs.length ? `<details class="cas-more cas-krdet"><summary>일본 국내 법령 상세 보기 (${secs.length}건 · 원문+한국어 병기)</summary><ul class="cas-krlist">${det}</ul></details>` : ''}<span class="cas-ksrc">출처: NITE-CHRIP 공개 조회 · 실시간 조회 · 한일 병기 사전 ${esc((j.glossary && j.glossary.updated) || '2026-12-26')} (법령·카테고리 ${esc(String((j.glossary && j.glossary.titleCount) || ''))}개 매핑)</span>${casNoticeMeta(j.notice)}`;
   row.s = casGlBadge('live');
   return row;
 }
 function casGlCnRow(o){
   const c = o.gl && o.gl.cn;
-  const row = { fl: casCc('cn'), nm: '중국 · 위험화학품 / IECSC', sub: 'MEE (NITE-CHRIP 경유)', lk: 'https://www.mee.gov.cn/', lt: '중국 생태환경부(MEE) ↗' };
-  if (!c || c.status === 'wait') { row.v = esc('IECSC 기존화학물질 등재·위험화학품 목록(2015)'); row.s = casGlBadge('wait'); return row; }
-  if (c.status === 'missing') { row.v = 'NITE-CHRIP에 이 CAS 물질이 없어 중국 목록을 불러오지 못했습니다 — MEE 원문에서 확인하세요'; row.s = casGlBadge('wait'); return row; }
-  const hz = c.hazardous || [];
+  const row = { fl: casCc('cn'), nm: '중국 · 규제 고시 DB', sub: 'MEE·MEM·공안부 공식 고시 목록 + NITE-CHRIP', lk: 'https://www.mee.gov.cn/', lt: '중국 생태환경부(MEE) ↗' };
+  if (!c || c.status === 'wait') { row.v = esc('危险化学品目录(2015)·重点管控新污染物·严格限制的有毒化学品·优先控制化学品·易制爆·易制毒'); row.s = casGlBadge('wait'); return row; }
   const parts = [];
+  const lists = c.lists || [];
+  const db = c.db || null;
+  if (lists.length) {
+    lists.forEach(e => {
+      const nm = `${esc(e.name_zh || '')}${e.name_ko ? ` <span class="cas-jpko">(${esc(e.name_ko)})</span>` : ''}`;
+      const meta = [e.category, e.list_no ? '#' + e.list_no : '', e.notice_no || '', e.effective_from ? '시행 ' + e.effective_from : ''].filter(Boolean).map(esc).join(' · ');
+      parts.push(`<div class="cas-cnlist"><b>${esc(e.list_name_ko || e.list_name_zh || '')}</b> <span class="cas-krmeta">${esc(e.list_name_zh || '')} · ${meta}</span><br>${nm}${e.alias_zh ? ` (別名 ${esc(e.alias_zh)})` : ''}${e.conditions ? `<span class="cas-krmeta">${esc(String(e.conditions).slice(0, 220))}${String(e.conditions).length > 220 ? '…' : ''}</span>` : ''}${e.note ? `<span class="cas-krmeta">${esc(e.note)}</span>` : ''}</div>`);
+    });
+  } else {
+    parts.push('<b>중국 공개 고시 목록 7종(위험화학품·중점관리 신오염물질·엄격제한 유독화학품·우선통제 1·2차·易制爆·易制毒)에 이 CAS 없음(미수록)</b>');
+  }
+  const hz = c.hazardous || [];
   if (hz.length) {
     const h = hz[0];
-    parts.push(`<b>중국 위험화학품 목록(2015) #${esc(h.no || '')}</b> · ${esc(h.name || '')}${h.alias && h.alias !== '-' ? ' (別名 ' + esc(h.alias) + ')' : ''}`);
-    parts.push(casGlChipRow(['위험화학품 목록(2015) 수록']));
-    if (hz.length > 1) parts.push(`<span class="cas-krmeta">외 ${hz.length - 1}건</span>`);
-  } else {
-    parts.push('NITE-CHRIP이 수록한 중국 위험화학품 목록(2015)에 이 CAS 없음(미수록)');
+    parts.push(`<span class="cas-krmeta">NITE-CHRIP 수록 中国 危险化学品目録(2015) #${esc(h.no || '')} · ${esc(h.name || '')}${h.alias && h.alias !== '-' ? ' (別名 ' + esc(h.alias) + ')' : ''}${hz.length > 1 ? ` 외 ${hz.length - 1}건` : ''}</span>`);
   }
-  parts.push('<span class="cas-krmeta">IECSC(중국 기존화학물질명록): 공개 조회·API 미제공 — 중국 MEE 원문에서 확인</span>');
-  parts.push('<span class="cas-ksrc">출처: NITE-CHRIP 수록 중국 MEE 위험화학품 목록(2015) · 공식 목록 기준</span>');
+  if (db) {
+    const names = (db.lists || []).map(x => esc(x.name_ko || x.name_zh)).join(' · ');
+    parts.push(`<span class="cas-krmeta">중국 규제 고시 DB: ${esc(String(db.listCountTotal || (db.lists || []).length))}개 목록 · ${esc(String(db.entryCount || ''))}행 · ${esc(String(db.casCount || ''))} CAS · 반영 ${esc(db.retrieved || '')} — ${names}</span>`);
+  }
+  parts.push('<span class="cas-krmeta">IECSC(中国现有化学物质名录): 전체 목록 무료 벌크 엑셀·API 미제공 — 生态环境部 공고 2026년 제40호(2026-11-17) 기준, meescc.cn 온라인 조회 · 신화학물질은 生态环境部令 제12호(2021-01-01 시행) 등기 대상</span>');
+  parts.push('<span class="cas-ksrc">출처: 应急管理部 危险化学品目录·公告, 生态环境部 重点管控新污染物清单·严格限制的有毒化学品名录·优先控制化学品名录, 公安部 易制爆危险化学品名录, 国务院 易制毒化学品目录 · 공식 고시 목록 기준</span>');
+  parts.push(casNoticeMeta(c.notice));
   row.v = parts.join('');
   row.s = casGlBadge('list');
   return row;
@@ -2966,6 +3035,7 @@ function setView(view){
     if (!qnaReady) renderQna();
   } else if (view === 'cas') {
     CASVIEW.scrollTop = 0;
+    if (typeof casLoadNoticeDb === 'function') casLoadNoticeDb();
   }
   if (view === 'feed') {
     if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
